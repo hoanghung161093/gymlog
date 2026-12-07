@@ -1,0 +1,3169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>GymLog — Nhật Ký Tập Tạ Tối Giản</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DUOLINGO-INSPIRED TACTILE LIGHT UI + SMOOTH GPU ANIMATIONS
+       ========================================================================== */
+    :root {
+      --bg-app: #F7F7F7;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #F0F2F5;
+      --border-subtle: #E5E5E5;
+      --border-lip: #D4D4D4;
+      --text-main: #3C3C3C;
+      --text-muted: #777777;
+      --text-dim: #AFAFAF;
+
+      --duo-green: #58CC02;
+      --duo-green-lip: #46A302;
+      --duo-green-soft: #E5F8D6;
+      --duo-green-text: #3B8A00;
+
+      --duo-blue: #1CB0F6;
+      --duo-blue-lip: #1899D6;
+      --duo-blue-soft: #DDF4FF;
+      --duo-blue-text: #1482B8;
+
+      --duo-gold: #FFC800;
+      --duo-gold-lip: #E5A400;
+      --duo-orange: #FF9600;
+      --duo-orange-lip: #CC7800;
+      --duo-orange-soft: #FFF4D6;
+
+      --duo-red: #FF4B4B;
+      --duo-red-lip: #D93838;
+      --duo-red-soft: #FFE4E4;
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.14s var(--spring), background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+      will-change: transform;
+    }
+    button:active {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    /* Keyframe Animations */
+    @keyframes slideFromRight {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideFromLeft {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes cardPopIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.975); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes checkSpring {
+      0% { transform: scale(0.75); }
+      55% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    .anim-slide-right { animation: slideFromRight 0.25s var(--spring) both; }
+    .anim-slide-left { animation: slideFromLeft 0.25s var(--spring) both; }
+    .anim-card-in { animation: cardPopIn 0.26s var(--spring) both; }
+    .anim-check-pop { animation: checkSpring 0.32s var(--bounce); }
+
+    /* Layout Containers */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      position: relative;
+      z-index: 10;
+    }
+
+    .container-narrow {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* Sticky Top Header (Clean White Duolingo Top Bar) */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 58px;
+      padding: 0 8px;
+    }
+
+    @media (min-width: 360px) {
+      .header-inner {
+        padding: 0 14px;
+        gap: 8px;
+        height: 62px;
+      }
+    }
+
+    .user-pill-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 9px 0 6px;
+      border-radius: 14px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-subtle);
+      border-bottom-width: 4px;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+      max-width: 100px;
+      flex-shrink: 0;
+    }
+
+    .user-avatar-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .truncate-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .date-nav-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .icon-nav-btn {
+      width: 34px;
+      height: 38px;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-subtle);
+      border-bottom-width: 4px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .date-center-btn {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      color: var(--text-main);
+      padding: 2px 4px;
+      text-align: center;
+    }
+
+    .date-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .date-day-text {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .today-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--duo-green);
+      flex-shrink: 0;
+    }
+
+    .date-sub-text {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--duo-blue);
+    }
+
+    .cal-open-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 14px;
+      background-color: var(--duo-orange-soft);
+      border: 2px solid #FFD666;
+      border-bottom-width: 4px;
+      color: #D47A00;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .main-body {
+      flex: 1;
+      padding: 12px 10px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 360px) {
+      .main-body {
+        padding: 16px 16px 96px;
+        gap: 16px;
+      }
+    }
+
+    /* Chunky Tactile Surface Card */
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-bottom-width: 4px;
+      border-radius: 22px;
+      padding: 13px;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Completed Exercise Card — Duolingo Feather Green Celebration */
+    .surface-card.ex-completed {
+      background-color: #F3FDE8;
+      border-color: var(--duo-green);
+      border-bottom-width: 5px;
+      box-shadow: 0 6px 18px rgba(88, 204, 2, 0.14);
+    }
+
+    .ex-done-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--duo-green);
+      border-bottom: 2px solid var(--duo-green-lip);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+
+    @media (min-width: 360px) {
+      .surface-card {
+        border-radius: 24px;
+        padding: 16px;
+      }
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .dark-input {
+      width: 100%;
+      background-color: #F7F7F7;
+      border: 2px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dark-input:focus {
+      background-color: #FFFFFF;
+      border-color: var(--duo-blue);
+      box-shadow: 0 0 0 3px rgba(28, 176, 246, 0.18);
+    }
+
+    .dark-input::placeholder {
+      color: #AFAFAF;
+      font-weight: 700;
+    }
+
+    .duration-box {
+      width: 96px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .duration-unit {
+      position: absolute;
+      right: 10px;
+      bottom: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .chips-scroll {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-top: 9px;
+      padding-bottom: 2px;
+    }
+
+    .chip-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-subtle);
+      border-bottom-width: 3px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip-btn.active {
+      background-color: var(--duo-blue-soft);
+      color: var(--duo-blue-text);
+      border-color: var(--duo-blue);
+    }
+
+    /* Exercise Suggestion Chips (Default Neutral vs Selected Macaw Blue) */
+    .ex-suggestion-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 2px solid var(--border-subtle);
+      border-bottom-width: 3px;
+      background-color: #FFFFFF;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s var(--spring);
+    }
+
+    .ex-suggestion-chip:active {
+      transform: translateY(2px) scale(0.96);
+    }
+
+    .ex-suggestion-chip.is-custom {
+      padding-right: 7px;
+    }
+
+    .ex-suggestion-chip.selected {
+      background-color: var(--duo-blue-soft);
+      border-color: var(--duo-blue);
+      color: var(--duo-blue-text);
+      font-weight: 900;
+    }
+
+    .ex-chip-star {
+      color: var(--duo-orange);
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .ex-chip-del-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #EFEFEF;
+      color: #777777;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .ex-suggestion-chip.selected .ex-chip-del-btn {
+      background: rgba(28, 176, 246, 0.22);
+      color: var(--duo-blue-text);
+    }
+
+    /* Primary Duolingo 3D Button */
+    .primary-cta-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background-color: var(--duo-green);
+      border-bottom: 4px solid var(--duo-green-lip);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-cta-btn:active {
+      border-bottom-width: 2px;
+      transform: translateY(2px);
+    }
+
+    .empty-box {
+      background-color: #FFFFFF;
+      border: 2px dashed #D4D4D4;
+      border-radius: 24px;
+      padding: 26px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-icon-wrap {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background-color: var(--duo-green-soft);
+      border-bottom: 3px solid #BDE89B;
+      color: var(--duo-green-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ex-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ex-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-action-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 11px;
+      background-color: #F2F4F7;
+      border: 1.5px solid #E2E5E9;
+      border-bottom-width: 3px;
+      color: #555555;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mini-action-btn.icon-only {
+      width: 32px;
+      padding: 0;
+    }
+
+    .mini-action-btn.dup {
+      background-color: var(--duo-blue-soft);
+      border-color: #BAE6FD;
+      color: var(--duo-blue-text);
+    }
+
+    .mini-action-btn.danger {
+      background-color: var(--duo-red-soft);
+      border-color: #FFC6C6;
+      color: var(--duo-red);
+    }
+
+    /* Set Rows */
+    .set-row-item {
+      display: grid;
+      grid-template-columns: 30px 1fr 1fr 40px;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 14px;
+      background-color: #F7F7F7;
+      border: 2px solid #EAEAEA;
+      margin-bottom: 7px;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .set-row-item.done {
+      background-color: var(--duo-green-soft);
+      border-color: #9EE36D;
+    }
+
+    .set-num-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background-color: #FFFFFF;
+      border: 1.5px solid #E0E0E0;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .set-row-item.done .set-num-badge {
+      background-color: #FFFFFF;
+      border-color: #9EE36D;
+      color: var(--duo-green-text);
+    }
+
+    .set-check-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      border: 2px solid #DCDCDC;
+      border-bottom-width: 4px;
+      color: #CFCFCF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      justify-self: end;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.22s var(--bounce);
+    }
+
+    .set-check-btn.done {
+      background-color: var(--duo-green);
+      border-color: var(--duo-green);
+      border-bottom-color: var(--duo-green-lip);
+      color: #FFFFFF;
+    }
+
+    .quick-add-set-btn {
+      width: 100%;
+      padding: 9px;
+      margin-top: 2px;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      border: 2px dashed #D4D4D4;
+      color: var(--duo-blue-text);
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* ==========================================================================
+       ANIMATED MODALS, DRAWERS & STRICT Z-INDEX STACKING
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(20, 25, 35, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+    }
+
+    .bottom-sheet-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: 540px;
+      margin: 0 auto;
+      background-color: #FFFFFF;
+      border-top: 2px solid var(--border-subtle);
+      border-left: 2px solid var(--border-subtle);
+      border-right: 2px solid var(--border-subtle);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      max-height: 90dvh;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.14);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateY(100%);
+      transition: transform 0.32s var(--spring);
+      will-change: transform;
+    }
+
+    .bottom-sheet-panel.open {
+      transform: translateY(0);
+    }
+
+    .sheet-header {
+      padding: 10px 14px 12px;
+      border-bottom: 2px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .sheet-drag-bar {
+      width: 42px;
+      height: 5px;
+      border-radius: 999px;
+      background-color: #DCDCDC;
+      margin: 0 auto 10px;
+    }
+
+    .sheet-body {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-footer {
+      padding: 12px 14px;
+      border-top: 2px solid var(--border-subtle);
+      background-color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    @keyframes numPop {
+      0% { transform: scale(0.84); }
+      55% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    .anim-num-pop {
+      animation: numPop 0.22s var(--bounce);
+    }
+
+    .sheet-set-card {
+      background-color: #F7F7F7;
+      border: 2px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 10px;
+    }
+
+    .sheet-set-card.is-new-card {
+      animation: cardPopIn 0.22s var(--spring) both;
+    }
+
+    .sheet-set-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .stepper-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stepper-box {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 6px;
+    }
+
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: #F0F2F5;
+      border-bottom: 3px solid #D8DCE3;
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      text-align: center;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 900;
+      outline: none;
+    }
+
+    /* Fullscreen Calendar Drawer (z-40) */
+    #calendar-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background-color: var(--bg-app);
+      display: none;
+      flex-direction: column;
+      overflow-x: hidden;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.24s ease, transform 0.3s var(--spring);
+      will-change: transform, opacity;
+    }
+
+    #calendar-modal.open {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .cal-grid-7 {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    /* Duolingo Streak Calendar Cell with Date Circle + Muscle Label Below */
+    .cal-day-cell {
+      min-height: 54px;
+      border-radius: 14px;
+      background-color: transparent;
+      border: 2px solid transparent;
+      color: #AFAFAF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 3px;
+      padding: 4px 1px 3px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s var(--spring);
+    }
+
+    .cal-day-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #777777;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s var(--bounce);
+    }
+
+    /* Completed workout day (all sets checked green): Duolingo signature solid orange circle */
+    .cal-day-cell.is-completed .cal-day-num {
+      background-color: var(--duo-orange);
+      color: #FFFFFF;
+      box-shadow: 0 2px 0 var(--duo-orange-lip);
+    }
+
+    /* Planned / in-progress workout day (not all sets checked): simple subtle dashed/soft circle */
+    .cal-day-cell.is-planned .cal-day-num {
+      background-color: #F0F2F5;
+      border: 2px dashed #C7CDD6;
+      color: #555555;
+    }
+
+    /* Today indicator when not completed */
+    .cal-day-cell.today:not(.is-completed) .cal-day-num {
+      border: 2px solid var(--duo-green);
+      color: var(--duo-green-text);
+    }
+
+    /* Selected cell highlight */
+    .cal-day-cell.selected {
+      background-color: var(--duo-blue-soft);
+      border-color: var(--duo-blue);
+    }
+
+    .cal-day-cell.selected:not(.is-completed) .cal-day-num {
+      color: var(--duo-blue-text);
+    }
+
+    .cal-day-muscle {
+      width: 100%;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: #D47A00;
+      text-align: center;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+      padding: 0 1px;
+    }
+
+    .cal-day-cell.is-planned .cal-day-muscle {
+      color: #888888;
+      font-weight: 800;
+    }
+
+    .cal-day-cell.selected .cal-day-muscle {
+      color: var(--duo-blue-text);
+    }
+
+    /* Duolingo Streak Top Cards & Challenge Bar */
+    .duo-streak-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .duo-streak-card {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-subtle);
+      border-bottom-width: 4px;
+      border-radius: 20px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .duo-cal-card {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-subtle);
+      border-bottom-width: 4px;
+      border-radius: 22px;
+      padding: 12px 8px 10px;
+    }
+
+    /* Confirm Modal (z-100) */
+    #confirm-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(20, 25, 35, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #confirm-modal.open {
+      opacity: 1;
+    }
+
+    .confirm-card {
+      width: 100%;
+      max-width: 360px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-subtle);
+      border-bottom-width: 5px;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+      transform: scale(0.9) translateY(8px);
+      transition: transform 0.26s var(--bounce);
+      will-change: transform;
+    }
+
+    #confirm-modal.open .confirm-card {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Toast Pill (z-110) */
+    #toast-pill {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px) scale(0.94);
+      z-index: 110;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.28s var(--bounce);
+      max-width: 90vw;
+    }
+
+    #toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .toast-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background-color: #3C3C3C;
+      border-bottom: 3px solid #222222;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+    }
+
+    .history-banner {
+      background-color: var(--duo-orange-soft);
+      border: 2px solid #FFD666;
+      border-bottom-width: 3px;
+      border-radius: 16px;
+      padding: 10px 12px;
+      animation: cardPopIn 0.22s var(--spring) both;
+    }
+
+
+    /* Drag-and-Drop Reordering for Exercise Cards */
+    .drag-handle-btn {
+      width: 28px;
+      height: 32px;
+      border-radius: 10px;
+      background-color: #F0F2F5;
+      border: 1.5px solid #E2E5E9;
+      border-bottom-width: 3px;
+      color: #9CA3AF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      margin-top: 1px;
+    }
+
+    .drag-handle-btn:active {
+      cursor: grabbing;
+      background-color: var(--duo-blue-soft);
+      border-color: var(--duo-blue);
+      color: var(--duo-blue-text);
+    }
+
+    .surface-card.ex-completed .drag-handle-btn {
+      background-color: #E2F6D1;
+      border-color: #BCE896;
+      color: var(--duo-green-text);
+    }
+
+    .surface-card.is-dragging-source {
+      opacity: 0.32;
+      border-style: dashed;
+      border-color: var(--duo-blue);
+      background-color: var(--duo-blue-soft);
+      transform: scale(0.985);
+    }
+
+    .drag-floating-clone {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      margin: 0 !important;
+      border-color: var(--duo-blue) !important;
+      border-bottom-width: 5px !important;
+      box-shadow: 0 18px 38px rgba(28, 176, 246, 0.25), 0 6px 16px rgba(0, 0, 0, 0.12) !important;
+      transform: scale(1.025);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Pill (z-110) -->
+  <div id="toast-pill">
+    <div class="toast-inner">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="toast-text">Đã lưu</span>
+    </div>
+  </div>
+
+  <!-- Confirm / Rename Modal (z-100) -->
+  <div id="confirm-modal" onclick="if(event.target.id==='confirm-modal') closeConfirmModal()">
+    <div class="confirm-card">
+      <h3 id="confirm-title" style="margin:0 0 8px; font-size:17px; font-weight:900; color:#3C3C3C;">Xác nhận</h3>
+      <div id="confirm-message" style="font-size:13px; font-weight:700; color:#777777; line-height:1.5; margin-bottom:18px;">Bạn có chắc chắn muốn thực hiện?</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button type="button" id="confirm-cancel-btn" style="padding:12px; border-radius:14px; background:#F0F2F5; border-bottom:3px solid #D8DCE3; color:#555555; font-size:13px; font-weight:800;">Huỷ</button>
+        <button type="button" id="confirm-ok-btn" style="padding:12px; border-radius:14px; background:#FF4B4B; border-bottom:3px solid #D93838; color:#fff; font-size:13px; font-weight:900;">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN APP SHELL (z-10)
+       ===================================================================== -->
+  <div class="app-shell">
+    <!-- 1. COMPACT HEADER -->
+    <header class="top-header">
+      <div class="container-narrow header-inner">
+        <button type="button" id="btn-open-user" class="user-pill-btn" onclick="openUserModal()" aria-label="Đổi người dùng">
+          <span id="header-user-avatar" class="user-avatar-badge" style="background:#F97316; color:#09090B;">T</span>
+          <span id="header-user-name" class="truncate-text">Tôi</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+        </button>
+
+        <div class="date-nav-group">
+          <button type="button" id="btn-prev-day" class="icon-nav-btn" onclick="shiftSelectedDate(-1)" aria-label="Ngày trước">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+
+          <button type="button" id="btn-jump-today" class="date-center-btn" onclick="jumpToToday()">
+            <div class="date-title-row">
+              <span id="header-day-label" class="date-day-text truncate-text">CN, 06/12</span>
+              <span id="header-today-badge" class="today-dot" title="Hôm nay"></span>
+            </div>
+            <p id="header-sub-label" class="date-sub-text truncate-text">Hôm nay</p>
+          </button>
+
+          <button type="button" id="btn-next-day" class="icon-nav-btn" onclick="shiftSelectedDate(1)" aria-label="Ngày sau">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <button type="button" id="btn-open-calendar" class="cal-open-btn" onclick="openCalendarModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          <span>Lịch</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. MAIN WORKOUT BODY -->
+    <main id="main-workout-body" class="container-narrow main-body">
+      <section class="surface-card">
+        <div class="meta-row">
+          <div style="flex:1; min-width:0;">
+            <label for="session-title" class="field-label">Buổi tập</label>
+            <input type="text" id="session-title" class="dark-input" placeholder="VD: Lưng & Xô, Ngực..." oninput="handleSessionMetaChange()" />
+          </div>
+
+          <div class="duration-box">
+            <label for="session-duration" class="field-label">Thời gian</label>
+            <input type="number" inputmode="numeric" id="session-duration" class="dark-input" style="padding-right:38px;" min="0" max="300" placeholder="45" oninput="handleSessionMetaChange()" />
+            <span class="duration-unit">phút</span>
+          </div>
+        </div>
+
+        <div id="quick-title-chips" class="chips-scroll no-scrollbar">
+          <button type="button" class="chip-btn" onclick="setQuickTitle('Lưng & Xô')">Lưng & Xô</button>
+          <button type="button" class="chip-btn" onclick="setQuickTitle('Ngực')">Ngực</button>
+          <button type="button" class="chip-btn" onclick="setQuickTitle('Tay trước & sau')">Tay trước & sau</button>
+          <button type="button" class="chip-btn" onclick="setQuickTitle('Chân nhẹ')">Chân nhẹ</button>
+          <button type="button" class="chip-btn" onclick="setQuickTitle('Vai & Core')">Vai & Core</button>
+        </div>
+      </section>
+
+      <section id="empty-workout-state" class="empty-box anim-card-in">
+        <div class="empty-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+        </div>
+        <div>
+          <h2 style="margin:0 0 4px; font-size:16px; font-weight:900; color:#3C3C3C;">Chưa có bài tập nào</h2>
+          <p style="margin:0; font-size:13px; font-weight:700; color:#777777; line-height:1.5; max-width:290px;">
+            Chạm nút bên dưới để thêm bài tập, ghi mức tạ và số rep. Lịch sử lần trước sẽ tự động hiện để bạn tăng tiến.
+          </p>
+        </div>
+        <button type="button" id="btn-add-exercise-empty" class="primary-cta-btn" onclick="openExerciseSheet()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Thêm bài tập</span>
+        </button>
+      </section>
+
+      <section id="exercise-cards-list" class="is-hidden" style="display:flex; flex-direction:column; gap:12px;"></section>
+
+      <div id="bottom-add-btn-wrap" class="is-hidden" style="padding-top:4px;">
+        <button type="button" id="btn-add-exercise-bottom" class="primary-cta-btn" onclick="openExerciseSheet()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Thêm bài tập</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       3. ADD / EDIT EXERCISE BOTTOM SHEET (z-50)
+       ===================================================================== -->
+  <div id="exercise-sheet-backdrop" class="modal-backdrop" style="z-index:45;" onclick="closeExerciseSheet()"></div>
+
+  <div id="exercise-sheet" class="bottom-sheet-panel" style="z-index:50;">
+    <div class="sheet-header">
+      <div class="sheet-drag-bar"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h3 id="sheet-title" style="margin:0; font-size:17px; font-weight:900; color:#3C3C3C;" class="truncate-text">Thêm bài tập</h3>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button type="button" id="sheet-delete-ex-btn" class="is-hidden" onclick="deleteEditingExercise()" aria-label="Xoá bài tập"
+            style="width:36px; height:36px; border-radius:12px; background:#FFE4E4; border-bottom:3px solid #FFC2C2; color:#FF4B4B; display:flex; align-items:center; justify-content:center;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+          <button type="button" onclick="closeExerciseSheet()" aria-label="Đóng"
+            style="width:36px; height:36px; border-radius:12px; background:#F0F2F5; border-bottom:3px solid #D8DCE3; color:#777777; display:flex; align-items:center; justify-content:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-body">
+      <div>
+        <label for="sheet-ex-name" style="display:block; font-size:12px; font-weight:800; color:#777777; margin-bottom:6px;">Tên bài tập *</label>
+        <div style="position:relative;">
+          <input type="text" id="sheet-ex-name" class="dark-input" style="padding-right:36px;" placeholder="Nhập hoặc chọn bài tập bên dưới..." oninput="onSheetExerciseNameChange()" />
+          <button type="button" id="clear-ex-name-btn" class="is-hidden" onclick="clearSheetExerciseName()"
+            style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:transparent; color:#71717A; padding:4px;">
+            ✕
+          </button>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px;">
+          <span style="font-size:12px; font-weight:800; color:#777777;">Thẻ bài tập có sẵn</span>
+          <button type="button" id="btn-toggle-custom-card-form" onclick="toggleCustomCardCreator()"
+            style="padding:6px 12px; border-radius:999px; background:#DDF4FF; border:2px solid #1CB0F6; border-bottom-width:3px; color:#1482B8; font-size:11px; font-weight:900;">
+            + Tạo thẻ mới
+          </button>
+        </div>
+
+        <!-- Inline Custom Exercise Card Creator / Manager -->
+        <div id="custom-card-creator" class="is-hidden" style="margin-top:8px; background:#F7F7F7; border:2px solid #1CB0F6; border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:13px; font-weight:900; color:#1482B8;">Lưu thẻ bài tập riêng</span>
+            <button type="button" onclick="toggleCustomCardCreator(false)" style="background:transparent; color:#9CA3AF; font-size:12px; padding:2px 6px;">✕</button>
+          </div>
+          <input type="text" id="new-custom-card-name" class="dark-input" style="font-size:13px; padding:9px 11px;" placeholder="VD: Kéo dây kháng lực, Đẩy ngực máy..." />
+          <div>
+            <span style="display:block; font-size:10px; font-weight:800; color:#777777; margin-bottom:5px;">CHỌN NHÓM CƠ</span>
+            <div id="custom-card-group-pills" class="chips-scroll no-scrollbar" style="padding-top:0;">
+              <button type="button" class="chip-btn active" data-cgroup="Lưng/Xô" onclick="selectCustomCardGroup('Lưng/Xô')">Lưng/Xô</button>
+              <button type="button" class="chip-btn" data-cgroup="Ngực" onclick="selectCustomCardGroup('Ngực')">Ngực</button>
+              <button type="button" class="chip-btn" data-cgroup="Tay" onclick="selectCustomCardGroup('Tay')">Tay trước/sau</button>
+              <button type="button" class="chip-btn" data-cgroup="Chân" onclick="selectCustomCardGroup('Chân')">Chân nhẹ</button>
+              <button type="button" class="chip-btn" data-cgroup="Vai" onclick="selectCustomCardGroup('Vai')">Vai</button>
+              <button type="button" class="chip-btn" data-cgroup="Khác" onclick="selectCustomCardGroup('Khác')">Khác</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:2px;">
+            <button type="button" onclick="toggleCustomCardCreator(false)"
+              style="padding:9px; border-radius:12px; background:#FFFFFF; border:2px solid #E5E5E5; border-bottom-width:3px; color:#777777; font-size:12px; font-weight:800;">
+              Đóng
+            </button>
+            <button type="button" onclick="saveNewCustomCard()"
+              style="padding:9px; border-radius:12px; background:#1CB0F6; border-bottom:3px solid #1899D6; color:#FFFFFF; font-size:12px; font-weight:900;">
+              Lưu & Chọn thẻ
+            </button>
+          </div>
+        </div>
+
+        <div id="muscle-filter-bar" class="chips-scroll no-scrollbar" style="padding-top:8px;">
+          <button type="button" class="chip-btn active" data-group="Tất cả" onclick="filterExerciseSuggestions('Tất cả')">Tất cả</button>
+          <button type="button" class="chip-btn" data-group="Tự tạo" onclick="filterExerciseSuggestions('Tự tạo')">★ Tự tạo</button>
+          <button type="button" class="chip-btn" data-group="Lưng/Xô" onclick="filterExerciseSuggestions('Lưng/Xô')">Lưng/Xô</button>
+          <button type="button" class="chip-btn" data-group="Ngực" onclick="filterExerciseSuggestions('Ngực')">Ngực</button>
+          <button type="button" class="chip-btn" data-group="Tay" onclick="filterExerciseSuggestions('Tay')">Tay trước/sau</button>
+          <button type="button" class="chip-btn" data-group="Chân" onclick="filterExerciseSuggestions('Chân')">Chân nhẹ</button>
+          <button type="button" class="chip-btn" data-group="Vai" onclick="filterExerciseSuggestions('Vai')">Vai</button>
+          <button type="button" class="chip-btn" data-group="Khác" onclick="filterExerciseSuggestions('Khác')">Khác</button>
+        </div>
+
+        <div id="sheet-suggestions-list" class="chips-scroll no-scrollbar" style="padding-top:8px;"></div>
+      </div>
+
+      <div id="sheet-history-box" class="history-banner is-hidden">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+          <span id="sheet-history-title" style="font-size:12px; font-weight:900; color:#B86E00;">Lần gần nhất</span>
+          <button type="button" onclick="applyLastPerformanceToSheet()"
+            style="padding:5px 11px; border-radius:10px; background:#FFC800; border-bottom:2px solid #E5A400; color:#3C3C3C; font-size:11px; font-weight:900;">
+            Lấy mức cũ
+          </button>
+        </div>
+        <p id="sheet-history-detail" style="margin:0; font-size:12px; font-weight:700; color:#7A4900; line-height:1.45;"></p>
+      </div>
+
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <span style="font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:0.04em; color:#777777;">Các hiệp tập (Sets)</span>
+          <span style="font-size:11px; font-weight:700; color:#AFAFAF;">Chỉnh tạ (kg) & số rep</span>
+        </div>
+
+        <div id="sheet-sets-container" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+        <button type="button" onclick="addSheetSetRow()"
+          style="width:100%; margin-top:8px; padding:11px; border-radius:14px; background:#FFFFFF; border:2px dashed #DCDCDC; color:#1482B8; font-size:13px; font-weight:900;">
+          + Thêm hiệp
+        </button>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <button type="button" onclick="saveExerciseFromSheet()" class="primary-cta-btn">
+        Lưu bài tập
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. CALENDAR DRAWER MODAL (z-40) — DUOLINGO STREAK CALENDAR STYLE
+       ===================================================================== -->
+  <div id="calendar-modal">
+    <div class="container-narrow" style="flex:1; display:flex; flex-direction:column; padding:12px 12px 20px; overflow-y:auto;">
+      <!-- Top Bar -->
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; margin-bottom:10px; border-bottom:2px solid var(--border-subtle);">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <span style="width:34px; height:34px; border-radius:12px; background:#FFF4D6; border-bottom:2px solid #FFD666; color:#FF9600; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2c.3 2.5-.8 4.4-2.2 5.9C9.8 9.5 8 11.2 8 14c0 2.8 2.2 5 5 5 3.3 0 6-2.7 6-6 0-3.8-2.4-7.6-5.5-11zM12 17.5c-1.4 0-2.5-1.1-2.5-2.5 0-1.3.9-2.2 1.8-3.1.5-.5 1-1.1 1.3-1.8 1.2 1.4 1.9 3.1 1.9 4.9 0 1.4-1.1 2.5-2.5 2.5z"/></svg>
+          </span>
+          <h2 style="margin:0; font-size:18px; font-weight:900; color:#3C3C3C;" class="truncate-text">Lịch Tập Luyện</h2>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          <button type="button" onclick="calendarJumpToday()"
+            style="padding:7px 12px; border-radius:12px; background:#DDF4FF; border:2px solid #1CB0F6; border-bottom-width:3px; color:#1482B8; font-size:12px; font-weight:900; text-transform:uppercase;">
+            Hôm nay
+          </button>
+          <button type="button" onclick="closeCalendarModal()" aria-label="Đóng lịch"
+            style="width:36px; height:36px; border-radius:12px; background:#FFFFFF; border:2px solid #E5E5E5; border-bottom-width:3px; color:#777777; display:flex; align-items:center; justify-content:center; font-weight:900;">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 2 Duolingo Top Streak / Milestone Cards -->
+      <div id="cal-month-stats" class="duo-streak-grid"></div>
+
+      <!-- Main Duolingo White Streak Calendar Card -->
+      <div class="duo-cal-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:0 4px 10px;">
+          <h3 id="cal-month-label" style="margin:0; font-size:16px; font-weight:900; color:#3C3C3C; text-transform:capitalize;">Tháng 12, 2026</h3>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="icon-nav-btn" style="width:32px; height:34px;" onclick="changeCalendarMonth(-1)" aria-label="Tháng trước">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="icon-nav-btn" style="width:32px; height:34px;" onclick="changeCalendarMonth(1)" aria-label="Tháng sau">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Weekday Headers (T2 -> CN) -->
+        <div class="cal-grid-7" style="text-align:center; margin-bottom:4px;">
+          <div style="font-size:11px; font-weight:900; color:#AFAFAF; padding:2px 0;">T2</div>
+          <div style="font-size:11px; font-weight:900; color:#AFAFAF; padding:2px 0;">T3</div>
+          <div style="font-size:11px; font-weight:900; color:#AFAFAF; padding:2px 0;">T4</div>
+          <div style="font-size:11px; font-weight:900; color:#AFAFAF; padding:2px 0;">T5</div>
+          <div style="font-size:11px; font-weight:900; color:#AFAFAF; padding:2px 0;">T6</div>
+          <div style="font-size:11px; font-weight:900; color:#FF9600; padding:2px 0;">T7</div>
+          <div style="font-size:11px; font-weight:900; color:#FF9600; padding:2px 0;">CN</div>
+        </div>
+
+        <!-- Calendar Days Grid (Orange Circle + Muscle Name Below) -->
+        <div id="cal-days-grid" class="cal-grid-7"></div>
+
+      </div>
+
+      <!-- Selected Day Preview Card ("Thứ 6: Ngực") -->
+      <div class="surface-card" style="margin-top:12px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+            <span id="cal-preview-date" style="font-size:12px; font-weight:900; color:#1482B8; text-transform:uppercase;">Chủ Nhật, 06/12/2026</span>
+            <span id="cal-preview-duration" style="font-size:12px; font-weight:800; color:#777777;"></span>
+          </div>
+          <h4 id="cal-preview-title" style="margin:0 0 8px; font-size:16px; font-weight:900; color:#3C3C3C;">Nghỉ ngơi / Chưa có lịch</h4>
+          <div id="cal-preview-exercises" style="max-height:140px; overflow-y:auto; font-size:12px; color:#3C3C3C; display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; padding-top:10px; border-top:2px solid #F0F0F0;">
+          <button type="button" onclick="openPreviewDateOnMain()"
+            style="padding:11px 8px; border-radius:14px; background:#F0F2F5; border-bottom:3px solid #D8DCE3; color:#3C3C3C; font-size:12px; font-weight:900;">
+            Xem / Sửa
+          </button>
+          <button type="button" id="cal-copy-today-btn" onclick="copyPreviewDateToToday()"
+            style="padding:11px 8px; border-radius:14px; background:#58CC02; border-bottom:3px solid #46A302; color:#FFFFFF; font-size:12px; font-weight:900;">
+            Chép sang Hôm nay
+          </button>
+        </div>
+      </div>
+
+      <!-- Backup / Restore Footer -->
+      <div style="margin-top:12px; padding-top:10px; border-top:2px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" onclick="exportData()" style="padding:7px 11px; border-radius:12px; background:#FFFFFF; border:2px solid #E5E5E5; border-bottom-width:3px; color:#555555; font-weight:800;">
+            ↓ Sao lưu
+          </button>
+          <label style="padding:7px 11px; border-radius:12px; background:#FFFFFF; border:2px solid #E5E5E5; border-bottom-width:3px; color:#555555; font-weight:800; cursor:pointer;">
+            ↑ Khôi phục
+            <input type="file" accept=".json" style="display:none;" onchange="importData(event)" />
+          </label>
+        </div>
+        <button type="button" onclick="promptClearData()" style="padding:7px 8px; background:transparent; color:#FF4B4B; font-weight:900;">
+          Đặt lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       5. MULTI-USER PROFILE MODAL (z-50)
+       ===================================================================== -->
+  <div id="user-modal-backdrop" class="modal-backdrop" style="z-index:45;" onclick="closeUserModal()"></div>
+
+  <div id="user-modal" class="bottom-sheet-panel" style="z-index:50;">
+    <div class="sheet-header">
+      <div class="sheet-drag-bar"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="min-width:0;">
+          <h3 style="margin:0; font-size:17px; font-weight:900; color:#3C3C3C;" class="truncate-text">Hồ sơ người tập</h3>
+          <p style="margin:2px 0 0; font-size:12px; font-weight:700; color:#777777;" class="truncate-text">Lịch tập & mức tạ lưu tách biệt từng người</p>
+        </div>
+        <button type="button" onclick="closeUserModal()" aria-label="Đóng"
+          style="width:36px; height:36px; border-radius:12px; background:#F0F2F5; border-bottom:3px solid #D8DCE3; color:#777777; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div class="sheet-body">
+      <div id="user-profiles-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+      <!-- Volume Calculation Mode Setting per User -->
+      <div style="background:#F7F7F7; border:2px solid #E5E5E5; border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <span style="font-size:13px; font-weight:900; color:#3C3C3C;">Cách tính chỉ số trên Lịch</span>
+          <span id="volume-mode-user-badge" style="font-size:11px; font-weight:800; color:#1482B8; background:#DDF4FF; padding:2px 8px; border-radius:8px;">Tôi</span>
+        </div>
+        <div id="volume-mode-options" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div style="background:#F7F7F7; border:2px solid #E5E5E5; border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+        <span style="font-size:13px; font-weight:900; color:#3C3C3C;">+ Thêm người dùng mới</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="text" id="new-user-name" class="dark-input" maxlength="20" placeholder="VD: Vợ, Em trai..." />
+          <button type="button" onclick="createNewUser()"
+            style="padding:11px 16px; border-radius:14px; background:#58CC02; border-bottom:3px solid #46A302; color:#FFFFFF; font-size:13px; font-weight:900; flex-shrink:0;">
+            Thêm
+          </button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:11px; font-weight:800; color:#777777;">Màu thẻ:</span>
+          <div id="user-color-swatches" style="display:flex; align-items:center; gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MULTI_USER_STORAGE_KEY = 'gymlog_v3_multiuser';
+    const STORAGE_KEY = 'gymlog_v2_data';
+    const LEGACY_STORAGE_KEY = 'gymlog_mobile_v2';
+
+    const USER_COLORS = [
+      { id: 'orange', hex: '#FF9600', textHex: '#FFFFFF' },
+      { id: 'rose', hex: '#FF4B4B', textHex: '#FFFFFF' },
+      { id: 'emerald', hex: '#58CC02', textHex: '#FFFFFF' },
+      { id: 'sky', hex: '#1CB0F6', textHex: '#FFFFFF' },
+      { id: 'violet', hex: '#CE82FF', textHex: '#FFFFFF' }
+    ];
+
+    const EXERCISE_CATALOG = [
+      { name: 'Kéo xô máy (Lat Pulldown)', group: 'Lưng/Xô' },
+      { name: 'Xà đơn (Pull-ups)', group: 'Lưng/Xô' },
+      { name: 'Chèo tạ đơn 1 tay (Dumbbell Row)', group: 'Lưng/Xô' },
+      { name: 'Kéo cáp ngồi (Seated Cable Row)', group: 'Lưng/Xô' },
+      { name: 'Kéo mặt dây thừng (Face Pull)', group: 'Lưng/Xô' },
+      { name: 'Đẩy ngực tạ đơn (Dumbbell Bench Press)', group: 'Ngực' },
+      { name: 'Đẩy ngực trên tạ đơn (Incline Dumbbell Press)', group: 'Ngực' },
+      { name: 'Ép ngực cáp / máy (Cable Fly)', group: 'Ngực' },
+      { name: 'Hít đất (Push-ups)', group: 'Ngực' },
+      { name: 'Xà kép ngực (Dips)', group: 'Ngực' },
+      { name: 'Cuốn tạ đòn tay trước (Barbell Curl)', group: 'Tay' },
+      { name: 'Cuốn tạ đơn tay trước (Dumbbell Curl)', group: 'Tay' },
+      { name: 'Cuốn tạ búa (Hammer Curl)', group: 'Tay' },
+      { name: 'Kéo cáp tay sau (Tricep Pushdown)', group: 'Tay' },
+      { name: 'Đẩy tạ sau đầu tay sau (Overhead Extension)', group: 'Tay' },
+      { name: 'Squat ôm tạ đơn (Goblet Squat)', group: 'Chân' },
+      { name: 'Bulgarian Split Squat', group: 'Chân' },
+      { name: 'Single-Leg Romanian Deadlift (RDL)', group: 'Chân' },
+      { name: 'Copenhagen Plank (Core/Đùi trong)', group: 'Chân' },
+      { name: 'Đẩy vai tạ đơn (Dumbbell Shoulder Press)', group: 'Vai' },
+      { name: 'Bay vai ngang (Lateral Raises)', group: 'Vai' }
+    ];
+
+    let memoryFallbackStore = null;
+
+    let appStore = {
+      activeUserId: 'user_1',
+      users: [],
+      workoutsByUser: {},
+      customExercises: []
+    };
+    let workouts = {};
+    let selectedNewUserColor = 'rose';
+
+    let selectedDateStr = formatDateKey(new Date());
+    let calendarMonthDate = new Date();
+    let calendarPreviewDateStr = selectedDateStr;
+
+    let editingExerciseIndex = null;
+    let sheetSetsDraft = [];
+    let currentMuscleFilter = 'Tất cả';
+    let matchedPreviousRecord = null;
+
+    /* --------------------------------------------------------------------------
+       ANIMATION HELPERS (SMOOTH SHEET / DRAWER / MODAL TRANSITIONS)
+       -------------------------------------------------------------------------- */
+    function animateOpenSheet(backdropId, panelId) {
+      const bd = document.getElementById(backdropId);
+      const panel = document.getElementById(panelId);
+      bd.style.display = 'block';
+      panel.style.display = 'flex';
+      void panel.offsetWidth;
+      bd.classList.add('open');
+      panel.classList.add('open');
+    }
+
+    function animateCloseSheet(backdropId, panelId) {
+      const bd = document.getElementById(backdropId);
+      const panel = document.getElementById(panelId);
+      bd.classList.remove('open');
+      panel.classList.remove('open');
+      setTimeout(() => {
+        if (!panel.classList.contains('open')) {
+          bd.style.display = 'none';
+          panel.style.display = 'none';
+        }
+      }, 300);
+    }
+
+    function animateOpenOverlay(id, displayType = 'flex') {
+      const el = document.getElementById(id);
+      el.style.display = displayType;
+      void el.offsetWidth;
+      el.classList.add('open');
+    }
+
+    function animateCloseOverlay(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('open');
+      setTimeout(() => {
+        if (!el.classList.contains('open')) {
+          el.style.display = 'none';
+        }
+      }, 280);
+    }
+
+    /* --------------------------------------------------------------------------
+       1. INITIALIZATION & SAFE STORAGE
+       -------------------------------------------------------------------------- */
+    function initApp() {
+      registerOfflineServiceWorkerSafe();
+      loadData();
+      renderMainScreen();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+
+    function registerOfflineServiceWorkerSafe() {
+      try {
+        if (!('serviceWorker' in navigator)) return;
+        if (!window.location || !window.location.protocol || !window.location.protocol.startsWith('http')) {
+          return;
+        }
+        const swCode = `
+          const CACHE_NAME = 'gymlog-offline-v4';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.location.href]).catch(() => {})));
+          });
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            if (e.request.method !== 'GET') return;
+            e.respondWith(
+              fetch(e.request).then((res) => {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+                return res;
+              }).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+      } catch (err) {}
+    }
+
+    function safeGetItem(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return memoryFallbackStore ? memoryFallbackStore[key] || null : null;
+      }
+    }
+
+    function safeSetItem(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        if (!memoryFallbackStore) memoryFallbackStore = {};
+        memoryFallbackStore[key] = value;
+        return false;
+      }
+    }
+
+    function loadData() {
+      try {
+        const multiRaw = safeGetItem(MULTI_USER_STORAGE_KEY);
+        if (multiRaw) {
+          appStore = JSON.parse(multiRaw);
+        } else {
+          const legacyRaw = safeGetItem(STORAGE_KEY) || safeGetItem(LEGACY_STORAGE_KEY);
+          const initialUser1 = legacyRaw ? JSON.parse(legacyRaw) : buildSampleWorkoutsForHusband();
+          appStore = {
+            activeUserId: 'user_1',
+            users: [
+              { id: 'user_1', name: 'Tôi', color: 'orange', volumeMode: 'done_volume' },
+              { id: 'user_2', name: 'Vợ', color: 'rose', volumeMode: 'done_volume' }
+            ],
+            workoutsByUser: {
+              user_1: initialUser1,
+              user_2: buildSampleWorkoutsForWife()
+            }
+          };
+          safeSetItem(MULTI_USER_STORAGE_KEY, JSON.stringify(appStore));
+        }
+
+        if (!Array.isArray(appStore.users) || appStore.users.length === 0) {
+          appStore.users = [{ id: 'user_1', name: 'Tôi', color: 'orange' }];
+          appStore.activeUserId = 'user_1';
+        }
+        if (!appStore.workoutsByUser) appStore.workoutsByUser = {};
+        if (!Array.isArray(appStore.customExercises)) appStore.customExercises = [];
+        if (!appStore.workoutsByUser[appStore.activeUserId]) {
+          appStore.workoutsByUser[appStore.activeUserId] = {};
+        }
+        workouts = appStore.workoutsByUser[appStore.activeUserId];
+      } catch (e) {
+        appStore = {
+          activeUserId: 'user_1',
+          users: [{ id: 'user_1', name: 'Tôi', color: 'orange' }],
+          workoutsByUser: { user_1: {} },
+          customExercises: []
+        };
+        workouts = appStore.workoutsByUser.user_1;
+      }
+    }
+
+    function persistData(showFeedback = true) {
+      appStore.workoutsByUser[appStore.activeUserId] = workouts;
+      safeSetItem(MULTI_USER_STORAGE_KEY, JSON.stringify(appStore));
+      if (showFeedback) {
+        showAutoSavePill('Đã lưu');
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       2. DATE HELPERS & SAMPLE DATA
+       -------------------------------------------------------------------------- */
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatShortHeaderDate(dateStr) {
+      const d = parseDateKey(dateStr);
+      const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      return `${dayNames[d.getDay()]}, ${dd}/${mm}`;
+    }
+
+    function formatFullVietnameseDate(dateStr) {
+      const d = parseDateKey(dateStr);
+      const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      return `${days[d.getDay()]}, ${dd}/${mm}/${d.getFullYear()}`;
+    }
+
+    function buildSampleWorkoutsForHusband() {
+      const today = new Date();
+      const offsetDate = (daysAgo) => {
+        const d = new Date(today);
+        d.setDate(today.getDate() - daysAgo);
+        return formatDateKey(d);
+      };
+      const d1 = offsetDate(5);
+      const d2 = offsetDate(3);
+      const d3 = offsetDate(1);
+      return {
+        [d1]: {
+          date: d1,
+          title: 'Lưng & Xô',
+          duration: 45,
+          exercises: [
+            {
+              id: 'ex_1',
+              name: 'Kéo xô máy (Lat Pulldown)',
+              sets: [
+                { weight: 35, reps: 12, done: true },
+                { weight: 40, reps: 10, done: true },
+                { weight: 40, reps: 10, done: true }
+              ]
+            },
+            {
+              id: 'ex_2',
+              name: 'Chèo tạ đơn 1 tay (Dumbbell Row)',
+              sets: [
+                { weight: 20, reps: 12, done: true },
+                { weight: 22, reps: 10, done: true },
+                { weight: 22, reps: 10, done: true }
+              ]
+            }
+          ]
+        },
+        [d2]: {
+          date: d2,
+          title: 'Ngực',
+          duration: 40,
+          exercises: [
+            {
+              id: 'ex_3',
+              name: 'Đẩy ngực tạ đơn (Dumbbell Bench Press)',
+              sets: [
+                { weight: 20, reps: 12, done: true },
+                { weight: 22, reps: 10, done: true },
+                { weight: 22, reps: 9, done: true }
+              ]
+            }
+          ]
+        },
+        [d3]: {
+          date: d3,
+          title: 'Chân nhẹ',
+          duration: 35,
+          exercises: [
+            {
+              id: 'ex_4',
+              name: 'Bulgarian Split Squat',
+              sets: [
+                { weight: 12, reps: 10, done: true },
+                { weight: 14, reps: 10, done: true },
+                { weight: 14, reps: 10, done: true }
+              ]
+            }
+          ]
+        }
+      };
+    }
+
+    function buildSampleWorkoutsForWife() {
+      const today = new Date();
+      const d = new Date(today);
+      d.setDate(today.getDate() - 2);
+      const d1 = formatDateKey(d);
+      return {
+        [d1]: {
+          date: d1,
+          title: 'Chân nhẹ & Mông',
+          duration: 40,
+          exercises: [
+            {
+              id: 'ex_w1',
+              name: 'Squat ôm tạ đơn (Goblet Squat)',
+              sets: [
+                { weight: 8, reps: 15, done: true },
+                { weight: 10, reps: 12, done: true },
+                { weight: 10, reps: 12, done: true }
+              ]
+            }
+          ]
+        }
+      };
+    }
+
+    /* --------------------------------------------------------------------------
+       3. MULTI-USER MANAGEMENT (z-50)
+       -------------------------------------------------------------------------- */
+    function getActiveUserObj() {
+      return appStore.users.find(u => u.id === appStore.activeUserId) || appStore.users[0];
+    }
+
+    function getUserColorObj(colorId) {
+      return USER_COLORS.find(c => c.id === colorId) || USER_COLORS[0];
+    }
+
+    function renderHeaderUserBadge() {
+      const user = getActiveUserObj();
+      if (!user) return;
+      const color = getUserColorObj(user.color);
+      const avatarEl = document.getElementById('header-user-avatar');
+      avatarEl.style.backgroundColor = color.hex;
+      avatarEl.style.color = color.textHex;
+      avatarEl.textContent = (user.name || 'U').trim().charAt(0).toUpperCase();
+      document.getElementById('header-user-name').textContent = user.name;
+    }
+
+    window.openUserModal = function () {
+      renderUserModalContent();
+      animateOpenSheet('user-modal-backdrop', 'user-modal');
+    };
+
+    window.closeUserModal = function () {
+      animateCloseSheet('user-modal-backdrop', 'user-modal');
+    };
+
+    function renderUserModalContent() {
+      const listEl = document.getElementById('user-profiles-list');
+      listEl.innerHTML = '';
+
+      appStore.users.forEach(user => {
+        const isActive = user.id === appStore.activeUserId;
+        const color = getUserColorObj(user.color);
+        const uWorkouts = appStore.workoutsByUser[user.id] || {};
+        const count = Object.values(uWorkouts).filter(w => (w.exercises && w.exercises.length > 0) || (w.title && w.title.trim())).length;
+
+        const row = document.createElement('div');
+        row.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; border-radius:16px; border:2px solid ${isActive ? '#1CB0F6' : '#E5E5E5'}; border-bottom-width:4px; background:${isActive ? '#DDF4FF' : '#FFFFFF'};`;
+
+        row.innerHTML = `
+          <button type="button" onclick="switchActiveUser('${user.id}')" style="display:flex; align-items:center; gap:10px; flex:1; min-width:0; background:transparent; text-align:left; padding:0;">
+            <span style="width:36px; height:36px; border-radius:11px; background:${color.hex}; color:${color.textHex}; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              ${escapeHtml((user.name || 'U').trim().charAt(0).toUpperCase())}
+            </span>
+            <div style="min-width:0; flex:1;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:14px; font-weight:900; color:#3C3C3C;" class="truncate-text">${escapeHtml(user.name)}</span>
+                ${isActive ? '<span style="padding:2px 7px; border-radius:8px; background:#1CB0F6; color:#FFFFFF; font-size:10px; font-weight:900; flex-shrink:0;">Đang chọn</span>' : ''}
+              </div>
+              <p style="margin:2px 0 0; font-size:12px; font-weight:700; color:#777777;">${count} buổi tập đã lưu</p>
+            </div>
+          </button>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <button type="button" onclick="promptRenameUser('${user.id}')" class="mini-action-btn" aria-label="Đổi tên">Sửa</button>
+            ${appStore.users.length > 1 ? `<button type="button" onclick="promptDeleteUser('${user.id}')" class="mini-action-btn danger" aria-label="Xoá">Xoá</button>` : ''}
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      const activeUser = getActiveUserObj();
+      const currentMode = (activeUser && activeUser.volumeMode) || 'all_volume';
+      const badgeEl = document.getElementById('volume-mode-user-badge');
+      if (badgeEl && activeUser) badgeEl.textContent = activeUser.name;
+
+      const modes = [
+        {
+          id: 'all_volume',
+          title: '1. Tổng tạ tất cả hiệp (kg / tấn)',
+          desc: 'Cộng (Mức tạ × Số rep) của mọi hiệp đã ghi trong tháng.'
+        },
+        {
+          id: 'done_volume',
+          title: '2. Chỉ tính hiệp đã hoàn thành ✓ (kg / tấn)',
+          desc: 'Chỉ cộng khối lượng những hiệp bạn đã bấm dấu tích xanh.'
+        },
+        {
+          id: 'done_sets',
+          title: '3. Đếm tổng số hiệp tập (Sets)',
+          desc: 'Đếm số hiệp hoàn thành thay vì cộng kg (chuẩn hypertrophy).'
+        }
+      ];
+
+      const optionsEl = document.getElementById('volume-mode-options');
+      if (optionsEl) {
+        optionsEl.innerHTML = modes.map(m => {
+          const isSelected = currentMode === m.id;
+          return `
+            <button type="button" onclick="setActiveUserVolumeMode('${m.id}')"
+              style="text-align:left; padding:9px 11px; border-radius:14px; background:${isSelected ? '#DDF4FF' : '#FFFFFF'}; border:2px solid ${isSelected ? '#1CB0F6' : '#E5E5E5'}; border-bottom-width:3px; display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:12px; font-weight:900; color:${isSelected ? '#1482B8' : '#3C3C3C'};">${m.title}</div>
+                <div style="font-size:11px; font-weight:700; color:#777777; margin-top:2px; line-height:1.35;">${m.desc}</div>
+              </div>
+              <span style="width:18px; height:18px; border-radius:999px; border:2px solid ${isSelected ? '#1CB0F6' : '#D4D4D4'}; background:${isSelected ? '#1CB0F6' : '#FFFFFF'}; color:#FFFFFF; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;">
+                ${isSelected ? '✓' : ''}
+              </span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const swatchesEl = document.getElementById('user-color-swatches');
+      swatchesEl.innerHTML = USER_COLORS.map(c => `
+        <button type="button" onclick="selectNewUserColor('${c.id}')"
+          style="width:24px; height:24px; border-radius:999px; background:${c.hex}; border:${selectedNewUserColor === c.id ? '3px solid #3C3C3C' : '2px solid transparent'}; opacity:${selectedNewUserColor === c.id ? '1' : '0.6'};">
+        </button>
+      `).join('');
+    }
+
+    window.setActiveUserVolumeMode = function (modeId) {
+      const user = getActiveUserObj();
+      if (!user) return;
+      user.volumeMode = modeId;
+      persistData(false);
+      renderUserModalContent();
+      showAutoSavePill('Đã đổi cách tính chỉ số');
+    };
+
+    window.selectNewUserColor = function (colorId) {
+      selectedNewUserColor = colorId;
+      renderUserModalContent();
+    };
+
+    window.switchActiveUser = function (userId) {
+      if (!appStore.users.some(u => u.id === userId)) return;
+      appStore.activeUserId = userId;
+      if (!appStore.workoutsByUser[userId]) appStore.workoutsByUser[userId] = {};
+      workouts = appStore.workoutsByUser[userId];
+      persistData(false);
+      closeUserModal();
+      renderMainScreen();
+      showAutoSavePill(`Đã chuyển sang: ${getActiveUserObj().name}`);
+    };
+
+    window.createNewUser = function () {
+      const input = document.getElementById('new-user-name');
+      const name = (input.value || '').trim();
+      if (!name) {
+        showAutoSavePill('Vui lòng nhập tên người dùng');
+        input.focus();
+        return;
+      }
+      const newId = 'user_' + Date.now();
+      appStore.users.push({ id: newId, name, color: selectedNewUserColor, volumeMode: 'done_volume' });
+      appStore.workoutsByUser[newId] = {};
+      appStore.activeUserId = newId;
+      workouts = appStore.workoutsByUser[newId];
+      input.value = '';
+      persistData(false);
+      closeUserModal();
+      renderMainScreen();
+      showAutoSavePill(`Đã tạo hồ sơ: ${name}`);
+    };
+
+    window.promptRenameUser = function (userId) {
+      const user = appStore.users.find(u => u.id === userId);
+      if (!user) return;
+      document.getElementById('confirm-title').textContent = 'Đổi tên người dùng';
+      document.getElementById('confirm-message').innerHTML = `
+        <input type="text" id="rename-user-input" class="dark-input" maxlength="20" value="${escapeHtml(user.name)}" />
+      `;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.style.background = '#F97316';
+      okBtn.style.color = '#09090B';
+      okBtn.textContent = 'Lưu tên';
+
+      const close = () => {
+        closeConfirmModal();
+        setTimeout(() => {
+          okBtn.style.background = '#EF4444';
+          okBtn.style.color = '#FFFFFF';
+          okBtn.textContent = 'Đồng ý';
+        }, 280);
+      };
+
+      okBtn.onclick = () => {
+        const nextName = (document.getElementById('rename-user-input').value || '').trim();
+        if (nextName) {
+          user.name = nextName;
+          persistData(false);
+          renderUserModalContent();
+          renderMainScreen();
+          showAutoSavePill('Đã đổi tên');
+        }
+        close();
+      };
+      document.getElementById('confirm-cancel-btn').onclick = close;
+      animateOpenOverlay('confirm-modal', 'flex');
+    };
+
+    window.promptDeleteUser = function (userId) {
+      if (appStore.users.length <= 1) return;
+      const user = appStore.users.find(u => u.id === userId);
+      if (!user) return;
+
+      openConfirm(
+        `Xoá hồ sơ "${user.name}"?`,
+        'Toàn bộ lịch tập của người này trên thiết bị sẽ bị xoá vĩnh viễn.',
+        () => {
+          appStore.users = appStore.users.filter(u => u.id !== userId);
+          delete appStore.workoutsByUser[userId];
+          if (appStore.activeUserId === userId) {
+            appStore.activeUserId = appStore.users[0].id;
+            workouts = appStore.workoutsByUser[appStore.activeUserId] || {};
+          }
+          persistData(false);
+          renderUserModalContent();
+          renderMainScreen();
+          showAutoSavePill(`Đã xoá ${user.name}`);
+        }
+      );
+    };
+
+    /* --------------------------------------------------------------------------
+       4. MAIN WORKOUT SCREEN
+       -------------------------------------------------------------------------- */
+    window.shiftSelectedDate = function (delta) {
+      const d = parseDateKey(selectedDateStr);
+      d.setDate(d.getDate() + delta);
+      selectedDateStr = formatDateKey(d);
+      renderMainScreen(delta > 0 ? 'right' : 'left');
+    };
+
+    window.jumpToToday = function () {
+      const todayStr = formatDateKey(new Date());
+      if (selectedDateStr === todayStr) return;
+      const dir = todayStr > selectedDateStr ? 'right' : 'left';
+      selectedDateStr = todayStr;
+      renderMainScreen(dir);
+    };
+
+    function ensureCurrentWorkoutObject() {
+      if (!workouts[selectedDateStr]) {
+        workouts[selectedDateStr] = {
+          date: selectedDateStr,
+          title: '',
+          duration: '',
+          exercises: []
+        };
+      }
+      return workouts[selectedDateStr];
+    }
+
+    function cleanupEmptyWorkoutIfNeeded(dateStr) {
+      const w = workouts[dateStr];
+      if (!w) return;
+      const hasTitle = (w.title || '').trim().length > 0;
+      const hasDuration = Number(w.duration) > 0;
+      const hasExercises = (w.exercises || []).length > 0;
+      if (!hasTitle && !hasDuration && !hasExercises) {
+        delete workouts[dateStr];
+      }
+    }
+
+    function parseSessionTitleParts(titleVal) {
+      return (titleVal || '')
+        .split('+')
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function syncQuickTitleChipsState(titleVal) {
+      const partsLower = parseSessionTitleParts(titleVal).map(s => s.toLowerCase());
+      document.querySelectorAll('#quick-title-chips .chip-btn').forEach(btn => {
+        const chipLower = btn.textContent.trim().toLowerCase();
+        btn.classList.toggle('active', partsLower.includes(chipLower));
+      });
+    }
+
+    window.handleSessionMetaChange = function () {
+      const w = ensureCurrentWorkoutObject();
+      w.title = document.getElementById('session-title').value;
+      const durVal = document.getElementById('session-duration').value;
+      w.duration = durVal === '' ? '' : parseInt(durVal, 10);
+      syncQuickTitleChipsState(w.title);
+      cleanupEmptyWorkoutIfNeeded(selectedDateStr);
+      persistData(true);
+    };
+
+    window.setQuickTitle = function (titleText) {
+      const inputEl = document.getElementById('session-title');
+      const parts = parseSessionTitleParts(inputEl.value);
+      const targetLower = titleText.trim().toLowerCase();
+      const existingIdx = parts.findIndex(p => p.toLowerCase() === targetLower);
+
+      if (existingIdx !== -1) {
+        parts.splice(existingIdx, 1);
+      } else {
+        parts.push(titleText.trim());
+      }
+
+      inputEl.value = parts.join(' + ');
+      handleSessionMetaChange();
+    };
+
+    function findLastExerciseRecord(exerciseName, beforeDateStr) {
+      if (!exerciseName || !exerciseName.trim()) return null;
+      const target = exerciseName.trim().toLowerCase();
+      const pastDates = Object.keys(workouts)
+        .filter(d => d < beforeDateStr)
+        .sort((a, b) => b.localeCompare(a));
+
+      for (const dateKey of pastDates) {
+        const w = workouts[dateKey];
+        if (!w || !w.exercises) continue;
+        const found = w.exercises.find(ex => ex.name && ex.name.trim().toLowerCase() === target);
+        if (found && found.sets && found.sets.length > 0) {
+          return { date: dateKey, exercise: found };
+        }
+      }
+      return null;
+    }
+
+    function formatSetsCompactSummary(sets) {
+      if (!sets || sets.length === 0) return '';
+      const firstW = sets[0].weight || 0;
+      const allSameWeight = sets.every(s => (s.weight || 0) === firstW);
+      if (allSameWeight) {
+        return `${firstW}kg × ${sets.map(s => s.reps).join(', ')}`;
+      }
+      return sets.map(s => `${s.weight || 0}kg × ${s.reps}`).join(', ');
+    }
+
+    function renderMainScreen(slideDir = null) {
+      renderHeaderUserBadge();
+      const todayStr = formatDateKey(new Date());
+      document.getElementById('header-day-label').textContent = formatShortHeaderDate(selectedDateStr);
+
+      const badgeEl = document.getElementById('header-today-badge');
+      const subEl = document.getElementById('header-sub-label');
+      if (selectedDateStr === todayStr) {
+        badgeEl.classList.remove('is-hidden');
+        subEl.textContent = 'Hôm nay';
+      } else {
+        badgeEl.classList.add('is-hidden');
+        subEl.textContent = 'Chạm về hôm nay';
+      }
+
+      if (slideDir) {
+        const mainBody = document.getElementById('main-workout-body');
+        mainBody.classList.remove('anim-slide-right', 'anim-slide-left');
+        void mainBody.offsetWidth;
+        mainBody.classList.add(slideDir === 'right' ? 'anim-slide-right' : 'anim-slide-left');
+      }
+
+      const w = workouts[selectedDateStr];
+      const currentTitle = w ? (w.title || '') : '';
+      document.getElementById('session-title').value = currentTitle;
+      document.getElementById('session-duration').value = w && w.duration ? w.duration : '';
+      syncQuickTitleChipsState(currentTitle);
+
+      const emptyState = document.getElementById('empty-workout-state');
+      const listContainer = document.getElementById('exercise-cards-list');
+      const bottomAddWrap = document.getElementById('bottom-add-btn-wrap');
+
+      const exercises = (w && w.exercises) ? w.exercises : [];
+
+      if (exercises.length === 0) {
+        emptyState.classList.remove('is-hidden');
+        listContainer.classList.add('is-hidden');
+        bottomAddWrap.classList.add('is-hidden');
+        listContainer.innerHTML = '';
+      } else {
+        emptyState.classList.add('is-hidden');
+        listContainer.classList.remove('is-hidden');
+        bottomAddWrap.classList.remove('is-hidden');
+        listContainer.innerHTML = '';
+
+        exercises.forEach((ex, exIdx) => {
+          const prev = findLastExerciseRecord(ex.name, selectedDateStr);
+          let prevHtml = '';
+          if (prev) {
+            const [, mm, dd] = prev.date.split('-');
+            prevHtml = `<p style="margin:4px 0 0; font-size:11px; font-weight:800; color:#D47A00;" class="truncate-text">Trước (${dd}/${mm}): ${escapeHtml(formatSetsCompactSummary(prev.exercise.sets))}</p>`;
+          } else {
+            prevHtml = `<p style="margin:4px 0 0; font-size:11px; font-weight:700; color:#AFAFAF;">Bài mới — chưa có lịch sử trước đó</p>`;
+          }
+
+          const setsHtml = (ex.sets || []).map((s, setIdx) => {
+            const isDone = !!s.done;
+            return `
+              <div id="set-row-${exIdx}-${setIdx}" class="set-row-item ${isDone ? 'done' : ''}">
+                <span class="set-num-badge" onclick="openEditExerciseSheet(${exIdx})">${setIdx + 1}</span>
+                <div onclick="openEditExerciseSheet(${exIdx})" style="text-align:center; font-size:13px; font-weight:800; color:${isDone ? '#3B8A00' : '#3C3C3C'};">
+                  ${s.weight || 0} <span style="font-size:10px; font-weight:800; color:#888888;">kg</span>
+                </div>
+                <div onclick="openEditExerciseSheet(${exIdx})" style="text-align:center; font-size:13px; font-weight:800; color:${isDone ? '#3B8A00' : '#1482B8'};">
+                  ${s.reps} <span style="font-size:10px; font-weight:800; color:#888888;">reps</span>
+                </div>
+                <button type="button" id="set-btn-${exIdx}-${setIdx}" class="set-check-btn ${isDone ? 'done' : ''}" onclick="toggleSetDone(${exIdx}, ${setIdx})" aria-label="Hoàn thành hiệp">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          const allSetsDone = (ex.sets && ex.sets.length > 0) && ex.sets.every(s => !!s.done);
+
+          const card = document.createElement('div');
+          card.id = `ex-card-${exIdx}`;
+          card.className = `surface-card anim-card-in ${allSetsDone ? 'ex-completed' : ''}`;
+          card.style.animationDelay = `${exIdx * 0.04}s`;
+          card.setAttribute('data-ex-idx', exIdx);
+          card.innerHTML = `
+            <div class="ex-card-header">
+              <button type="button" class="drag-handle-btn" onpointerdown="startExerciseDrag(event, ${exIdx})" aria-label="Kéo thả đổi thứ tự" title="Giữ và kéo để đổi thứ tự">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="19" r="2"/><circle cx="15" cy="19" r="2"/></svg>
+              </button>
+              <div onclick="openEditExerciseSheet(${exIdx})" style="flex:1; min-width:0; cursor:pointer;">
+                <h3 id="ex-title-${exIdx}" style="margin:0; font-size:15px; font-weight:800; color:${allSetsDone ? '#3B8A00' : '#3C3C3C'}; line-height:1.35; word-break:break-word;">
+                  ${escapeHtml(ex.name)}${allSetsDone ? '<span class="ex-done-pill">✓ Xong</span>' : ''}
+                </h3>
+                ${prevHtml}
+              </div>
+              <div class="ex-card-actions" style="gap:5px;">
+                <button type="button" class="mini-action-btn icon-only dup" onclick="duplicateMainExercise(${exIdx})" aria-label="Nhân bản bài tập" title="Nhân bản bài tập">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                </button>
+                <button type="button" class="mini-action-btn icon-only" onclick="openEditExerciseSheet(${exIdx})" aria-label="Sửa bài tập" title="Sửa bài tập">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                </button>
+                <button type="button" class="mini-action-btn icon-only danger" onclick="promptDeleteMainExercise(${exIdx})" aria-label="Xoá bài tập" title="Xoá bài tập">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              ${setsHtml}
+            </div>
+            <button type="button" class="quick-add-set-btn" onclick="quickAppendSetOnMain(${exIdx})">
+              + Thêm hiệp
+            </button>
+          `;
+          listContainer.appendChild(card);
+        });
+      }
+    }
+
+
+    /* --------------------------------------------------------------------------
+       4B. DRAG-AND-DROP REORDERING ON MAIN SCREEN (TOUCH + MOUSE POINTER EVENTS)
+       -------------------------------------------------------------------------- */
+    let activeDragState = null;
+
+    window.startExerciseDrag = function (e, fromIdx) {
+      if (e.button !== undefined && e.button !== 0) return;
+      const w = workouts[selectedDateStr];
+      if (!w || !Array.isArray(w.exercises) || w.exercises.length < 2) {
+        if (w && w.exercises && w.exercises.length === 1) {
+          showAutoSavePill('Cần từ 2 bài tập để đổi thứ tự');
+        }
+        return;
+      }
+
+      const listContainer = document.getElementById('exercise-cards-list');
+      const cards = Array.from(listContainer.children);
+      const sourceCard = cards[fromIdx];
+      if (!sourceCard) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const rect = sourceCard.getBoundingClientRect();
+      const clone = sourceCard.cloneNode(true);
+      clone.classList.remove('anim-card-in');
+      clone.classList.add('drag-floating-clone');
+      clone.style.width = rect.width + 'px';
+      clone.style.left = rect.left + 'px';
+      clone.style.top = rect.top + 'px';
+      document.body.appendChild(clone);
+
+      sourceCard.classList.add('is-dragging-source');
+
+      activeDragState = {
+        pointerId: e.pointerId,
+        fromIdx,
+        currentIdx: fromIdx,
+        offsetY: e.clientY - rect.top,
+        sourceCard,
+        clone,
+        listContainer
+      };
+
+      window.addEventListener('pointermove', onExerciseDragMove, { passive: false });
+      window.addEventListener('pointerup', onExerciseDragEnd);
+      window.addEventListener('pointercancel', onExerciseDragEnd);
+    };
+
+    function onExerciseDragMove(e) {
+      if (!activeDragState || e.pointerId !== activeDragState.pointerId) return;
+      e.preventDefault();
+
+      const { clone, sourceCard, listContainer, offsetY } = activeDragState;
+      const nextTop = e.clientY - offsetY;
+      clone.style.top = nextTop + 'px';
+
+      // Auto-scroll viewport gently if dragging near top or bottom edges
+      const edgeThreshold = 90;
+      if (e.clientY < edgeThreshold) {
+        window.scrollBy(0, -10);
+      } else if (e.clientY > window.innerHeight - edgeThreshold) {
+        window.scrollBy(0, 10);
+      }
+
+      // Check vertical midpoints of sibling cards to reorder live in DOM
+      const siblingCards = Array.from(listContainer.children);
+      const pointerY = e.clientY;
+
+      for (let i = 0; i < siblingCards.length; i++) {
+        const card = siblingCards[i];
+        if (card === sourceCard) continue;
+        const r = card.getBoundingClientRect();
+        const midY = r.top + r.height / 2;
+
+        if (i < activeDragState.currentIdx && pointerY < midY) {
+          listContainer.insertBefore(sourceCard, card);
+          activeDragState.currentIdx = i;
+          break;
+        } else if (i > activeDragState.currentIdx && pointerY > midY) {
+          listContainer.insertBefore(sourceCard, card.nextSibling);
+          activeDragState.currentIdx = i;
+          break;
+        }
+      }
+    }
+
+    function onExerciseDragEnd(e) {
+      if (!activeDragState || e.pointerId !== activeDragState.pointerId) return;
+
+      window.removeEventListener('pointermove', onExerciseDragMove);
+      window.removeEventListener('pointerup', onExerciseDragEnd);
+      window.removeEventListener('pointercancel', onExerciseDragEnd);
+
+      const { fromIdx, currentIdx, sourceCard, clone } = activeDragState;
+      if (clone && clone.parentNode) {
+        clone.parentNode.removeChild(clone);
+      }
+      if (sourceCard) {
+        sourceCard.classList.remove('is-dragging-source');
+      }
+
+      activeDragState = null;
+
+      if (fromIdx !== currentIdx) {
+        const w = workouts[selectedDateStr];
+        if (w && Array.isArray(w.exercises)) {
+          const [moved] = w.exercises.splice(fromIdx, 1);
+          w.exercises.splice(currentIdx, 0, moved);
+          persistData(false);
+          renderMainScreen();
+          showAutoSavePill('Đã đổi thứ tự bài tập');
+        }
+      }
+    }
+
+    window.toggleSetDone = function (exIdx, setIdx) {
+      const w = workouts[selectedDateStr];
+      if (!w || !w.exercises[exIdx] || !w.exercises[exIdx].sets[setIdx]) return;
+      const ex = w.exercises[exIdx];
+      const nextDone = !ex.sets[setIdx].done;
+      ex.sets[setIdx].done = nextDone;
+      const allSetsDone = ex.sets.length > 0 && ex.sets.every(s => !!s.done);
+      persistData(true);
+
+      const cardEl = document.getElementById(`ex-card-${exIdx}`);
+      const titleEl = document.getElementById(`ex-title-${exIdx}`);
+      const rowEl = document.getElementById(`set-row-${exIdx}-${setIdx}`);
+      const btnEl = document.getElementById(`set-btn-${exIdx}-${setIdx}`);
+
+      if (cardEl && titleEl && rowEl && btnEl) {
+        cardEl.classList.toggle('ex-completed', allSetsDone);
+        titleEl.style.color = allSetsDone ? '#3B8A00' : '#3C3C3C';
+        titleEl.innerHTML = `${escapeHtml(ex.name)}${allSetsDone ? '<span class="ex-done-pill">✓ Xong</span>' : ''}`;
+
+        rowEl.classList.toggle('done', nextDone);
+        btnEl.classList.toggle('done', nextDone);
+        if (nextDone) {
+          btnEl.classList.remove('anim-check-pop');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('anim-check-pop');
+        }
+        if (allSetsDone && nextDone) {
+          showAutoSavePill(`Hoàn thành: ${ex.name}`);
+        }
+      } else {
+        renderMainScreen();
+      }
+    };
+
+    window.quickAppendSetOnMain = function (exIdx) {
+      const w = workouts[selectedDateStr];
+      if (!w || !w.exercises[exIdx]) return;
+      const sets = w.exercises[exIdx].sets;
+      const last = sets[sets.length - 1] || { weight: 10, reps: 10 };
+      sets.push({ weight: last.weight, reps: last.reps, done: false });
+      persistData(true);
+      renderMainScreen();
+    };
+
+    window.duplicateMainExercise = function (exIdx) {
+      const w = workouts[selectedDateStr];
+      if (!w || !w.exercises[exIdx]) return;
+      const sourceEx = w.exercises[exIdx];
+      const clonedEx = {
+        id: 'ex_' + Date.now(),
+        name: sourceEx.name,
+        sets: (sourceEx.sets || []).map(s => ({
+          weight: Number(s.weight) || 0,
+          reps: Number(s.reps) || 10,
+          done: false
+        }))
+      };
+      w.exercises.splice(exIdx + 1, 0, clonedEx);
+      persistData(false);
+      renderMainScreen();
+      showAutoSavePill(`Đã nhân bản: ${sourceEx.name}`);
+    };
+
+    window.promptDeleteMainExercise = function (exIdx) {
+      const w = workouts[selectedDateStr];
+      if (!w || !w.exercises[exIdx]) return;
+      const exName = w.exercises[exIdx].name;
+      openConfirm(
+        'Xoá bài tập?',
+        `Bạn muốn xoá "${exName}" khỏi buổi tập này?`,
+        () => {
+          w.exercises.splice(exIdx, 1);
+          cleanupEmptyWorkoutIfNeeded(selectedDateStr);
+          persistData(true);
+          renderMainScreen();
+        }
+      );
+    };
+
+    /* --------------------------------------------------------------------------
+       5. ADD / EDIT EXERCISE BOTTOM SHEET (z-50)
+       -------------------------------------------------------------------------- */
+    window.openExerciseSheet = function () {
+      editingExerciseIndex = null;
+      document.getElementById('sheet-title').textContent = 'Thêm bài tập';
+      document.getElementById('sheet-delete-ex-btn').classList.add('is-hidden');
+      document.getElementById('sheet-ex-name').value = '';
+      document.getElementById('clear-ex-name-btn').classList.add('is-hidden');
+      document.getElementById('sheet-history-box').classList.add('is-hidden');
+      matchedPreviousRecord = null;
+
+      sheetSetsDraft = [
+        { weight: 15, reps: 12, done: false },
+        { weight: 15, reps: 10, done: false },
+        { weight: 15, reps: 10, done: false }
+      ];
+
+      toggleCustomCardCreator(false);
+      currentMuscleFilter = 'Tất cả';
+      updateMuscleFilterPills();
+      renderSheetSuggestions();
+      renderSheetSets();
+
+      animateOpenSheet('exercise-sheet-backdrop', 'exercise-sheet');
+    };
+
+    window.openEditExerciseSheet = function (exIdx) {
+      const w = workouts[selectedDateStr];
+      if (!w || !w.exercises[exIdx]) return;
+      const ex = w.exercises[exIdx];
+
+      editingExerciseIndex = exIdx;
+      document.getElementById('sheet-title').textContent = 'Sửa bài tập';
+      document.getElementById('sheet-delete-ex-btn').classList.remove('is-hidden');
+      document.getElementById('sheet-ex-name').value = ex.name || '';
+      document.getElementById('clear-ex-name-btn').classList.remove('is-hidden');
+
+      sheetSetsDraft = (ex.sets || []).map(s => ({
+        weight: Number(s.weight) || 0,
+        reps: Number(s.reps) || 10,
+        done: !!s.done
+      }));
+      if (sheetSetsDraft.length === 0) {
+        sheetSetsDraft.push({ weight: 15, reps: 10, done: false });
+      }
+
+      toggleCustomCardCreator(false);
+      currentMuscleFilter = 'Tất cả';
+      updateMuscleFilterPills();
+      renderSheetSuggestions();
+      renderSheetSets();
+      checkPreviousHistoryForSheet(ex.name);
+
+      animateOpenSheet('exercise-sheet-backdrop', 'exercise-sheet');
+    };
+
+    window.closeExerciseSheet = function () {
+      animateCloseSheet('exercise-sheet-backdrop', 'exercise-sheet');
+    };
+
+    window.clearSheetExerciseName = function () {
+      document.getElementById('sheet-ex-name').value = '';
+      document.getElementById('clear-ex-name-btn').classList.add('is-hidden');
+      document.getElementById('sheet-history-box').classList.add('is-hidden');
+      matchedPreviousRecord = null;
+      renderSheetSuggestions();
+      document.getElementById('sheet-ex-name').focus();
+    };
+
+    window.onSheetExerciseNameChange = function () {
+      const val = document.getElementById('sheet-ex-name').value;
+      const clearBtn = document.getElementById('clear-ex-name-btn');
+      if (val && val.trim().length > 0) {
+        clearBtn.classList.remove('is-hidden');
+      } else {
+        clearBtn.classList.add('is-hidden');
+      }
+      renderSheetSuggestions();
+      checkPreviousHistoryForSheet(val);
+    };
+
+    window.filterExerciseSuggestions = function (group) {
+      currentMuscleFilter = group;
+      updateMuscleFilterPills();
+      renderSheetSuggestions();
+    };
+
+    function updateMuscleFilterPills() {
+      const pills = document.querySelectorAll('#muscle-filter-bar .chip-btn');
+      pills.forEach(p => {
+        p.classList.toggle('active', p.getAttribute('data-group') === currentMuscleFilter);
+      });
+    }
+
+    let selectedCustomCardGroup = 'Lưng/Xô';
+
+    window.toggleCustomCardCreator = function (forceState) {
+      const box = document.getElementById('custom-card-creator');
+      const isCurrentlyHidden = box.classList.contains('is-hidden');
+      const shouldShow = typeof forceState === 'boolean' ? forceState : isCurrentlyHidden;
+
+      if (shouldShow) {
+        box.classList.remove('is-hidden');
+        const currentTyped = (document.getElementById('sheet-ex-name').value || '').trim();
+        const customNameInput = document.getElementById('new-custom-card-name');
+        if (currentTyped && !customNameInput.value) {
+          customNameInput.value = currentTyped;
+        }
+        customNameInput.focus();
+      } else {
+        box.classList.add('is-hidden');
+      }
+    };
+
+    window.selectCustomCardGroup = function (group) {
+      selectedCustomCardGroup = group;
+      document.querySelectorAll('#custom-card-group-pills .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cgroup') === group);
+      });
+    };
+
+    window.saveNewCustomCard = function () {
+      const inputEl = document.getElementById('new-custom-card-name');
+      const name = (inputEl.value || '').trim();
+      if (!name) {
+        showAutoSavePill('Nhập tên thẻ bài tập');
+        inputEl.focus();
+        return;
+      }
+
+      if (!Array.isArray(appStore.customExercises)) {
+        appStore.customExercises = [];
+      }
+
+      const exists = appStore.customExercises.some(c => c.name.trim().toLowerCase() === name.toLowerCase()) ||
+                     EXERCISE_CATALOG.some(c => c.name.trim().toLowerCase() === name.toLowerCase());
+
+      if (!exists) {
+        appStore.customExercises.unshift({
+          id: 'cust_' + Date.now(),
+          name,
+          group: selectedCustomCardGroup,
+          isCustom: true
+        });
+        persistData(false);
+      }
+
+      inputEl.value = '';
+      toggleCustomCardCreator(false);
+      selectSuggestedExercise(name);
+      renderSheetSuggestions();
+      showAutoSavePill(`Đã lưu thẻ "${name}"`);
+    };
+
+    window.deleteCustomCard = function (e, customId) {
+      e.stopPropagation();
+      if (!Array.isArray(appStore.customExercises)) return;
+      const target = appStore.customExercises.find(c => c.id === customId);
+      if (!target) return;
+
+      openConfirm(
+        'Xoá thẻ tự tạo?',
+        `Xoá thẻ "${target.name}" khỏi danh sách gợi ý? (Lịch sử tập đã lưu vẫn giữ nguyên)`,
+        () => {
+          appStore.customExercises = appStore.customExercises.filter(c => c.id !== customId);
+          persistData(false);
+          renderSheetSuggestions();
+          showAutoSavePill('Đã xoá thẻ');
+        }
+      );
+    };
+
+    function getCombinedExerciseCatalog() {
+      const customList = (appStore.customExercises || []).map(c => ({
+        ...c,
+        isCustom: true
+      }));
+      return [...customList, ...EXERCISE_CATALOG];
+    }
+
+    function renderSheetSuggestions() {
+      const container = document.getElementById('sheet-suggestions-list');
+      const fullCatalog = getCombinedExerciseCatalog();
+      const currentSelectedName = (document.getElementById('sheet-ex-name').value || '').trim().toLowerCase();
+
+      let filtered = fullCatalog;
+      if (currentMuscleFilter === 'Tự tạo') {
+        filtered = fullCatalog.filter(item => item.isCustom);
+      } else if (currentMuscleFilter !== 'Tất cả') {
+        filtered = fullCatalog.filter(item => item.group === currentMuscleFilter);
+      }
+
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const emptyHint = document.createElement('span');
+        emptyHint.style.cssText = 'font-size:11px; color:#6B7280; padding:4px 2px;';
+        emptyHint.textContent = currentMuscleFilter === 'Tự tạo'
+          ? 'Chưa có thẻ tự tạo nào. Bấm "+ Tạo thẻ mới" ở trên.'
+          : 'Không có bài tập trong nhóm này.';
+        container.appendChild(emptyHint);
+        return;
+      }
+
+      filtered.forEach(item => {
+        const isSelected = currentSelectedName !== '' && item.name.trim().toLowerCase() === currentSelectedName;
+
+        if (item.isCustom) {
+          const pill = document.createElement('div');
+          pill.className = `ex-suggestion-chip is-custom ${isSelected ? 'selected' : ''}`;
+          pill.onclick = () => selectSuggestedExercise(item.name);
+          pill.innerHTML = `
+            <span class="ex-chip-star">★</span>
+            <span>${escapeHtml(item.name)}</span>
+            <button type="button" class="ex-chip-del-btn" onclick="deleteCustomCard(event, '${item.id}')" aria-label="Xoá thẻ">✕</button>
+          `;
+          container.appendChild(pill);
+        } else {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `ex-suggestion-chip ${isSelected ? 'selected' : ''}`;
+          btn.textContent = item.name;
+          btn.onclick = () => selectSuggestedExercise(item.name);
+          container.appendChild(btn);
+        }
+      });
+    }
+
+    window.selectSuggestedExercise = function (exName) {
+      document.getElementById('sheet-ex-name').value = exName;
+      document.getElementById('clear-ex-name-btn').classList.remove('is-hidden');
+      renderSheetSuggestions();
+      checkPreviousHistoryForSheet(exName);
+    };
+
+    function checkPreviousHistoryForSheet(exName) {
+      const box = document.getElementById('sheet-history-box');
+      const prev = findLastExerciseRecord(exName, selectedDateStr);
+      if (!prev) {
+        matchedPreviousRecord = null;
+        box.classList.add('is-hidden');
+        return;
+      }
+      matchedPreviousRecord = prev;
+      const [, mm, dd] = prev.date.split('-');
+      document.getElementById('sheet-history-title').textContent = `Lần gần nhất (${dd}/${mm})`;
+      document.getElementById('sheet-history-detail').textContent =
+        `${prev.exercise.sets.length} hiệp: ${formatSetsCompactSummary(prev.exercise.sets)}`;
+      box.classList.remove('is-hidden');
+    }
+
+    window.applyLastPerformanceToSheet = function () {
+      if (!matchedPreviousRecord || !matchedPreviousRecord.exercise) return;
+      sheetSetsDraft = matchedPreviousRecord.exercise.sets.map(s => ({
+        weight: Number(s.weight) || 0,
+        reps: Number(s.reps) || 10,
+        done: false
+      }));
+      renderSheetSets();
+      showAutoSavePill('Đã lấy mức tạ & rep cũ');
+    };
+
+    function renderSheetSets(animateNewIdx = -1) {
+      const container = document.getElementById('sheet-sets-container');
+      container.innerHTML = '';
+
+      sheetSetsDraft.forEach((setObj, idx) => {
+        const card = document.createElement('div');
+        card.className = idx === animateNewIdx ? 'sheet-set-card is-new-card' : 'sheet-set-card';
+        card.innerHTML = `
+          <div class="sheet-set-top">
+            <span style="font-size:13px; font-weight:900; color:#1482B8;">Hiệp ${idx + 1}</span>
+            ${sheetSetsDraft.length > 1 ? `
+              <button type="button" onclick="removeSheetSetRow(${idx})"
+                style="background:transparent; color:#FF4B4B; font-size:11px; font-weight:800; padding:2px 6px;">
+                Xoá hiệp
+              </button>
+            ` : ''}
+          </div>
+          <div class="stepper-2col">
+            <div class="stepper-box">
+              <span style="display:block; text-align:center; font-size:10px; font-weight:800; color:#777777;">MỨC TẠ (KG)</span>
+              <div class="stepper-controls">
+                <button type="button" class="step-btn" onclick="adjustSheetSetValue(${idx}, 'weight', -2.5)">−</button>
+                <input type="number" id="sheet-input-${idx}-weight" inputmode="decimal" step="0.5" class="step-input" value="${setObj.weight}"
+                  onchange="updateSheetSetDirect(${idx}, 'weight', this.value)" />
+                <button type="button" class="step-btn" onclick="adjustSheetSetValue(${idx}, 'weight', 2.5)">+</button>
+              </div>
+            </div>
+            <div class="stepper-box">
+              <span style="display:block; text-align:center; font-size:10px; font-weight:800; color:#777777;">SỐ REP</span>
+              <div class="stepper-controls">
+                <button type="button" class="step-btn" onclick="adjustSheetSetValue(${idx}, 'reps', -1)">−</button>
+                <input type="number" id="sheet-input-${idx}-reps" inputmode="numeric" class="step-input" value="${setObj.reps}"
+                  onchange="updateSheetSetDirect(${idx}, 'reps', this.value)" />
+                <button type="button" class="step-btn" onclick="adjustSheetSetValue(${idx}, 'reps', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.adjustSheetSetValue = function (idx, field, delta) {
+      if (!sheetSetsDraft[idx]) return;
+      const cur = Number(sheetSetsDraft[idx][field]) || 0;
+      const minVal = field === 'reps' ? 1 : 0;
+      const next = Math.max(minVal, Math.round((cur + delta) * 10) / 10);
+      sheetSetsDraft[idx][field] = next;
+
+      const inputEl = document.getElementById(`sheet-input-${idx}-${field}`);
+      if (inputEl) {
+        inputEl.value = next;
+        inputEl.classList.remove('anim-num-pop');
+        void inputEl.offsetWidth;
+        inputEl.classList.add('anim-num-pop');
+      } else {
+        renderSheetSets();
+      }
+    };
+
+    window.updateSheetSetDirect = function (idx, field, rawVal) {
+      if (!sheetSetsDraft[idx]) return;
+      const num = parseFloat(rawVal);
+      const minVal = field === 'reps' ? 1 : 0;
+      sheetSetsDraft[idx][field] = isNaN(num) ? minVal : Math.max(minVal, num);
+    };
+
+    window.addSheetSetRow = function () {
+      const last = sheetSetsDraft[sheetSetsDraft.length - 1] || { weight: 15, reps: 10 };
+      sheetSetsDraft.push({ weight: last.weight, reps: last.reps, done: false });
+      renderSheetSets(sheetSetsDraft.length - 1);
+    };
+
+    window.removeSheetSetRow = function (idx) {
+      if (sheetSetsDraft.length <= 1) return;
+      sheetSetsDraft.splice(idx, 1);
+      renderSheetSets();
+    };
+
+    window.saveExerciseFromSheet = function () {
+      const nameVal = (document.getElementById('sheet-ex-name').value || '').trim();
+      if (!nameVal) {
+        showAutoSavePill('Vui lòng nhập tên bài tập');
+        document.getElementById('sheet-ex-name').focus();
+        return;
+      }
+
+      const w = ensureCurrentWorkoutObject();
+      if (!Array.isArray(w.exercises)) w.exercises = [];
+
+      const cleanSets = sheetSetsDraft.map(s => ({
+        weight: Math.max(0, Number(s.weight) || 0),
+        reps: Math.max(1, parseInt(s.reps, 10) || 1),
+        done: !!s.done
+      }));
+
+      if (editingExerciseIndex !== null && w.exercises[editingExerciseIndex]) {
+        w.exercises[editingExerciseIndex].name = nameVal;
+        w.exercises[editingExerciseIndex].sets = cleanSets;
+      } else {
+        w.exercises.push({
+          id: 'ex_' + Date.now(),
+          name: nameVal,
+          sets: cleanSets
+        });
+      }
+
+      persistData(true);
+      closeExerciseSheet();
+      renderMainScreen();
+    };
+
+    window.deleteEditingExercise = function () {
+      if (editingExerciseIndex === null) return;
+      const w = workouts[selectedDateStr];
+      if (!w || !w.exercises[editingExerciseIndex]) return;
+      const name = w.exercises[editingExerciseIndex].name;
+
+      openConfirm(
+        'Xoá bài tập?',
+        `Xoá "${name}" khỏi buổi tập hiện tại?`,
+        () => {
+          w.exercises.splice(editingExerciseIndex, 1);
+          cleanupEmptyWorkoutIfNeeded(selectedDateStr);
+          persistData(true);
+          closeExerciseSheet();
+          renderMainScreen();
+        }
+      );
+    };
+
+    /* --------------------------------------------------------------------------
+       6. CALENDAR DRAWER MODAL (z-40)
+       -------------------------------------------------------------------------- */
+    window.openCalendarModal = function () {
+      calendarPreviewDateStr = selectedDateStr;
+      calendarMonthDate = parseDateKey(selectedDateStr);
+      renderCalendarModal();
+      animateOpenOverlay('calendar-modal', 'flex');
+    };
+
+    window.closeCalendarModal = function () {
+      animateCloseOverlay('calendar-modal');
+    };
+
+    window.changeCalendarMonth = function (delta) {
+      calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() + delta, 1);
+      renderCalendarModal();
+    };
+
+    window.calendarJumpToday = function () {
+      const today = new Date();
+      calendarMonthDate = today;
+      calendarPreviewDateStr = formatDateKey(today);
+      renderCalendarModal();
+    };
+
+    function isWorkoutCompleted(w) {
+      if (!w || !Array.isArray(w.exercises) || w.exercises.length === 0) return false;
+      let totalSets = 0;
+      for (const ex of w.exercises) {
+        if (!Array.isArray(ex.sets) || ex.sets.length === 0) return false;
+        for (const s of ex.sets) {
+          totalSets++;
+          if (!s.done) return false;
+        }
+      }
+      return totalSets > 0;
+    }
+
+    function inferDayMuscleLabel(w) {
+      if (!w) return '';
+      if (w.title && w.title.trim()) {
+        return w.title.trim();
+      }
+      if (!w.exercises || w.exercises.length === 0) return '';
+      const fullCatalog = getCombinedExerciseCatalog();
+      const groups = [];
+      w.exercises.forEach(ex => {
+        const nameLower = (ex.name || '').trim().toLowerCase();
+        const found = fullCatalog.find(c => c.name.trim().toLowerCase() === nameLower);
+        let g = found ? found.group : '';
+        if (!g) {
+          if (nameLower.includes('ngực') || nameLower.includes('bench') || nameLower.includes('fly') || nameLower.includes('hít đất')) g = 'Ngực';
+          else if (nameLower.includes('xô') || nameLower.includes('lưng') || nameLower.includes('row') || nameLower.includes('xà')) g = 'Xô/Lưng';
+          else if (nameLower.includes('tay') || nameLower.includes('curl') || nameLower.includes('tricep')) g = 'Tay';
+          else if (nameLower.includes('chân') || nameLower.includes('squat') || nameLower.includes('rdl')) g = 'Chân';
+          else if (nameLower.includes('vai') || nameLower.includes('shoulder') || nameLower.includes('lateral')) g = 'Vai';
+          else g = ex.name.split('(')[0].trim();
+        }
+        if (g && !groups.includes(g)) groups.push(g);
+      });
+      return groups.slice(0, 2).join(', ');
+    }
+
+    function renderCalendarModal() {
+      const year = calendarMonthDate.getFullYear();
+      const month = calendarMonthDate.getMonth();
+      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+      document.getElementById('cal-month-label').textContent = `Tháng ${month + 1}, ${year}`;
+
+      const activeUser = getActiveUserObj();
+      const volumeMode = (activeUser && activeUser.volumeMode) || 'all_volume';
+
+      let monthSessions = 0;
+      let monthVolume = 0;
+      let monthDoneSets = 0;
+
+      Object.keys(workouts).forEach(k => {
+        if (!k.startsWith(monthPrefix)) return;
+        const w = workouts[k];
+        if (!w || ((!w.exercises || w.exercises.length === 0) && !(w.title && w.title.trim()))) return;
+        if (isWorkoutCompleted(w)) {
+          monthSessions++;
+        }
+        (w.exercises || []).forEach(ex => {
+          (ex.sets || []).forEach(s => {
+            if (volumeMode === 'done_volume') {
+              if (s.done) {
+                monthVolume += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+              }
+            } else if (volumeMode === 'done_sets') {
+              if (s.done) {
+                monthDoneSets += 1;
+              }
+            } else {
+              monthVolume += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+            }
+          });
+        });
+      });
+
+      let secondCardValue = '';
+      let secondCardLabel = '';
+      if (volumeMode === 'done_sets') {
+        secondCardValue = `${monthDoneSets} hiệp`;
+        secondCardLabel = 'Hiệp hoàn thành';
+      } else {
+        secondCardValue = monthVolume >= 1000
+          ? `${(monthVolume / 1000).toFixed(1).replace('.', ',')} tấn`
+          : `${Math.round(monthVolume * 10) / 10} kg`;
+        secondCardLabel = volumeMode === 'done_volume' ? 'Khối lượng đã tập' : 'Tổng khối lượng';
+      }
+
+      // 2 Duolingo Top Streak / Milestone Cards
+      document.getElementById('cal-month-stats').innerHTML = `
+        <div class="duo-streak-card">
+          <div style="width:36px; height:36px; border-radius:12px; background:#FFF4D6; color:#FF9600; display:flex; align-items:center; justify-content:center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2c.3 2.5-.8 4.4-2.2 5.9C9.8 9.5 8 11.2 8 14c0 2.8 2.2 5 5 5 3.3 0 6-2.7 6-6 0-3.8-2.4-7.6-5.5-11zM12 17.5c-1.4 0-2.5-1.1-2.5-2.5 0-1.3.9-2.2 1.8-3.1.5-.5 1-1.1 1.3-1.8 1.2 1.4 1.9 3.1 1.9 4.9 0 1.4-1.1 2.5-2.5 2.5z"/></svg>
+          </div>
+          <div style="font-size:17px; font-weight:900; color:#3C3C3C; line-height:1.1;">${monthSessions} buổi</div>
+          <div style="font-size:12px; font-weight:700; color:#777777;">Trong tháng ${month + 1}</div>
+        </div>
+        <div class="duo-streak-card">
+          <div style="width:36px; height:36px; border-radius:12px; background:#FFF4D6; color:#E5A400; display:flex; align-items:center; justify-content:center;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3a1 1 0 0 1 1 1v1h11.5a1 1 0 0 1 .8 1.6L16.2 9.5l2.1 2.9a1 1 0 0 1-.8 1.6H6v6a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1z"/></svg>
+          </div>
+          <div style="font-size:17px; font-weight:900; color:#3C3C3C; line-height:1.1;">${secondCardValue}</div>
+          <div style="font-size:12px; font-weight:700; color:#777777;">${secondCardLabel}</div>
+        </div>
+      `;
+
+      const firstDay = new Date(year, month, 1);
+      const startWeekday = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayStr = formatDateKey(new Date());
+
+      const gridEl = document.getElementById('cal-days-grid');
+      gridEl.innerHTML = '';
+
+      for (let i = 0; i < startWeekday; i++) {
+        const emptyCell = document.createElement('div');
+        gridEl.appendChild(emptyCell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const w = workouts[dateKey];
+        const hasWorkout = w && ((w.exercises && w.exercises.length > 0) || (w.title && w.title.trim().length > 0));
+        const completed = hasWorkout && isWorkoutCompleted(w);
+        const planned = hasWorkout && !completed;
+        const isSelected = dateKey === calendarPreviewDateStr;
+        const isToday = dateKey === todayStr;
+        const muscleLabel = hasWorkout ? inferDayMuscleLabel(w) : '';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cal-day-cell ${completed ? 'is-completed' : ''} ${planned ? 'is-planned' : ''} ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}`;
+        btn.onclick = () => {
+          calendarPreviewDateStr = dateKey;
+          renderCalendarModal();
+        };
+        btn.innerHTML = `
+          <span class="cal-day-num">${day}</span>
+          ${muscleLabel ? `<span class="cal-day-muscle">${escapeHtml(muscleLabel)}</span>` : ''}
+        `;
+        gridEl.appendChild(btn);
+      }
+
+      // Selected Day Preview Card ("Thứ 6: Ngực")
+      const fullDateVn = formatFullVietnameseDate(calendarPreviewDateStr);
+      const weekdayOnly = fullDateVn.split(',')[0];
+      document.getElementById('cal-preview-date').textContent = fullDateVn;
+      const pw = workouts[calendarPreviewDateStr];
+      const titleEl = document.getElementById('cal-preview-title');
+      const durEl = document.getElementById('cal-preview-duration');
+      const exListEl = document.getElementById('cal-preview-exercises');
+      const copyBtn = document.getElementById('cal-copy-today-btn');
+
+      if (!pw || ((!pw.exercises || pw.exercises.length === 0) && !(pw.title && pw.title.trim()))) {
+        titleEl.textContent = `${weekdayOnly}: Nghỉ ngơi / Chưa có lịch`;
+        durEl.textContent = '';
+        exListEl.innerHTML = '<p style="margin:0; color:#AFAFAF; font-size:12px; font-weight:700;">Chưa có bài tập được ghi trong ngày này.</p>';
+        copyBtn.disabled = true;
+        copyBtn.style.opacity = '0.4';
+      } else {
+        const sessionLabel = inferDayMuscleLabel(pw) || 'Buổi tập sức mạnh';
+        titleEl.textContent = `${weekdayOnly}: ${sessionLabel}`;
+        durEl.textContent = pw.duration ? `${pw.duration} phút` : '';
+        copyBtn.disabled = false;
+        copyBtn.style.opacity = '1';
+
+        if (!pw.exercises || pw.exercises.length === 0) {
+          exListEl.innerHTML = '<p style="margin:0; color:#777777; font-size:12px; font-weight:700;">Chưa có chi tiết bài tập.</p>';
+        } else {
+          exListEl.innerHTML = pw.exercises.map(ex => `
+            <div style="background:#F7F7F7; border:2px solid #E5E5E5; border-radius:12px; padding:8px 10px;">
+              <div style="font-weight:800; color:#3C3C3C;">${escapeHtml(ex.name)}</div>
+              <div style="font-size:11px; font-weight:800; color:#1482B8; margin-top:2px;">${escapeHtml(formatSetsCompactSummary(ex.sets))}</div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    window.openPreviewDateOnMain = function () {
+      selectedDateStr = calendarPreviewDateStr;
+      closeCalendarModal();
+      renderMainScreen();
+    };
+
+    window.copyPreviewDateToToday = function () {
+      const source = workouts[calendarPreviewDateStr];
+      if (!source) return;
+      const todayStr = formatDateKey(new Date());
+
+      workouts[todayStr] = {
+        date: todayStr,
+        title: source.title || '',
+        duration: source.duration || '',
+        exercises: (source.exercises || []).map((ex, i) => ({
+          id: 'ex_' + Date.now() + '_' + i,
+          name: ex.name,
+          sets: (ex.sets || []).map(s => ({
+            weight: Number(s.weight) || 0,
+            reps: Number(s.reps) || 10,
+            done: false
+          }))
+        }))
+      };
+
+      selectedDateStr = todayStr;
+      persistData(false);
+      closeCalendarModal();
+      renderMainScreen();
+      showAutoSavePill('Đã chép buổi tập sang Hôm nay');
+    };
+
+    /* --------------------------------------------------------------------------
+       7. BACKUP / RESTORE / RESET (z-100 Confirm Modal)
+       -------------------------------------------------------------------------- */
+    window.exportData = function () {
+      const payload = {
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        appStore
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gymlog-backup-${formatDateKey(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showAutoSavePill('Đã tải file sao lưu');
+    };
+
+    window.importData = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.appStore && Array.isArray(parsed.appStore.users)) {
+            appStore = parsed.appStore;
+            workouts = appStore.workoutsByUser[appStore.activeUserId] || {};
+          } else if (parsed && typeof parsed === 'object') {
+            workouts = parsed;
+            appStore.workoutsByUser[appStore.activeUserId] = workouts;
+          } else {
+            throw new Error();
+          }
+          persistData(false);
+          renderCalendarModal();
+          renderMainScreen();
+          showAutoSavePill('Khôi phục dữ liệu thành công');
+        } catch {
+          showAutoSavePill('File JSON không hợp lệ');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    window.promptClearData = function () {
+      const user = getActiveUserObj();
+      openConfirm(
+        `Xoá dữ liệu của "${user.name}"?`,
+        `Chỉ lịch sử tập của ${user.name} bị xoá, dữ liệu của người dùng khác vẫn được giữ nguyên.`,
+        () => {
+          workouts = {};
+          appStore.workoutsByUser[appStore.activeUserId] = workouts;
+          persistData(false);
+          renderCalendarModal();
+          renderMainScreen();
+          showAutoSavePill(`Đã đặt lại dữ liệu của ${user.name}`);
+        }
+      );
+    };
+
+    /* --------------------------------------------------------------------------
+       8. TOAST & CONFIRM DIALOG HELPERS
+       -------------------------------------------------------------------------- */
+    let toastTimer = null;
+    function showAutoSavePill(text) {
+      const pill = document.getElementById('toast-pill');
+      document.getElementById('toast-text').textContent = text;
+      pill.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        pill.classList.remove('show');
+      }, 2000);
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        closeConfirmModal();
+        onOk();
+      };
+      document.getElementById('confirm-cancel-btn').onclick = closeConfirmModal;
+      animateOpenOverlay('confirm-modal', 'flex');
+    }
+
+    function closeConfirmModal() {
+      animateCloseOverlay('confirm-modal');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
