@@ -1101,10 +1101,11 @@
     <!-- 1. COMPACT HEADER -->
     <header class="top-header">
       <div class="container-narrow header-inner">
-        <button type="button" id="btn-open-user" class="user-pill-btn" onclick="openUserModal()" aria-label="Đổi người dùng">
-          <span id="header-user-avatar" class="user-avatar-badge" style="background:#F97316; color:#09090B;">T</span>
-          <span id="header-user-name" class="truncate-text">Tôi</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+        <button type="button" id="btn-open-settings" class="user-pill-btn" onclick="openSettingsModal()" aria-label="Cài đặt">
+          <span class="user-avatar-badge" style="background:#F0F2F5; color:#555555;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span class="truncate-text">Cài đặt</span>
         </button>
 
         <div class="date-nav-group">
@@ -1385,38 +1386,24 @@
         </div>
       </div>
 
-      <!-- Backup / Restore Footer -->
-      <div style="margin-top:12px; padding-top:10px; border-top:2px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px;">
-        <div style="display:flex; align-items:center; gap:6px;">
-          <button type="button" onclick="exportData()" style="padding:7px 11px; border-radius:12px; background:#FFFFFF; border:2px solid #E5E5E5; border-bottom-width:3px; color:#555555; font-weight:800;">
-            ↓ Sao lưu
-          </button>
-          <label style="padding:7px 11px; border-radius:12px; background:#FFFFFF; border:2px solid #E5E5E5; border-bottom-width:3px; color:#555555; font-weight:800; cursor:pointer;">
-            ↑ Khôi phục
-            <input type="file" accept=".json" style="display:none;" onchange="importData(event)" />
-          </label>
-        </div>
-        <button type="button" onclick="promptClearData()" style="padding:7px 8px; background:transparent; color:#FF4B4B; font-weight:900;">
-          Đặt lại
-        </button>
-      </div>
+
     </div>
   </div>
 
   <!-- =====================================================================
-       5. MULTI-USER PROFILE MODAL (z-50)
+       5. SETTINGS MODAL (z-50)
        ===================================================================== -->
-  <div id="user-modal-backdrop" class="modal-backdrop" style="z-index:45;" onclick="closeUserModal()"></div>
+  <div id="settings-modal-backdrop" class="modal-backdrop" style="z-index:45;" onclick="closeSettingsModal()"></div>
 
-  <div id="user-modal" class="bottom-sheet-panel" style="z-index:50;">
+  <div id="settings-modal" class="bottom-sheet-panel" style="z-index:50;">
     <div class="sheet-header">
       <div class="sheet-drag-bar"></div>
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
         <div style="min-width:0;">
-          <h3 style="margin:0; font-size:17px; font-weight:900; color:#3C3C3C;" class="truncate-text">Hồ sơ người tập</h3>
-          <p style="margin:2px 0 0; font-size:12px; font-weight:700; color:#777777;" class="truncate-text">Lịch tập & mức tạ lưu tách biệt từng người</p>
+          <h3 style="margin:0; font-size:17px; font-weight:900; color:#3C3C3C;" class="truncate-text">Cài đặt</h3>
+          <p style="margin:2px 0 0; font-size:12px; font-weight:700; color:#777777;" class="truncate-text">Tuỳ chọn hiển thị & sao lưu dữ liệu cục bộ</p>
         </div>
-        <button type="button" onclick="closeUserModal()" aria-label="Đóng"
+        <button type="button" onclick="closeSettingsModal()" aria-label="Đóng"
           style="width:36px; height:36px; border-radius:12px; background:#F0F2F5; border-bottom:3px solid #D8DCE3; color:#777777; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
           ✕
         </button>
@@ -1424,29 +1411,42 @@
     </div>
 
     <div class="sheet-body">
-      <div id="user-profiles-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-
-      <!-- Volume Calculation Mode Setting per User -->
+      <!-- Volume Calculation Mode Setting -->
       <div style="background:#F7F7F7; border:2px solid #E5E5E5; border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:8px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
           <span style="font-size:13px; font-weight:900; color:#3C3C3C;">Cách tính chỉ số trên Lịch</span>
-          <span id="volume-mode-user-badge" style="font-size:11px; font-weight:800; color:#1482B8; background:#DDF4FF; padding:2px 8px; border-radius:8px;">Tôi</span>
         </div>
         <div id="volume-mode-options" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
 
+      <!-- Backup, Restore & Reset Section -->
       <div style="background:#F7F7F7; border:2px solid #E5E5E5; border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:10px;">
-        <span style="font-size:13px; font-weight:900; color:#3C3C3C;">+ Thêm người dùng mới</span>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <input type="text" id="new-user-name" class="dark-input" maxlength="20" placeholder="VD: Vợ, Em trai..." />
-          <button type="button" onclick="createNewUser()"
-            style="padding:11px 16px; border-radius:14px; background:#58CC02; border-bottom:3px solid #46A302; color:#FFFFFF; font-size:13px; font-weight:900; flex-shrink:0;">
-            Thêm
-          </button>
+        <div>
+          <span style="display:block; font-size:13px; font-weight:900; color:#3C3C3C;">Sao lưu & Khôi phục dữ liệu</span>
+          <span style="display:block; font-size:11px; font-weight:700; color:#777777; margin-top:2px; line-height:1.4;">Xuất file JSON dự phòng hoặc tải lại dữ liệu đã lưu trên máy.</span>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:11px; font-weight:800; color:#777777;">Màu thẻ:</span>
-          <div id="user-color-swatches" style="display:flex; align-items:center; gap:8px;"></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" onclick="exportData()"
+            style="padding:11px 10px; border-radius:14px; background:#1CB0F6; border-bottom:3px solid #1899D6; color:#FFFFFF; font-size:13px; font-weight:900; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Sao lưu</span>
+          </button>
+
+          <label
+            style="padding:11px 10px; border-radius:14px; background:#FFFFFF; border:2px solid #E5E5E5; border-bottom-width:3px; color:#3C3C3C; font-size:13px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; margin:0;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Tải data</span>
+            <input type="file" accept=".json" style="display:none;" onchange="importData(event)" />
+          </label>
+        </div>
+
+        <div style="padding-top:6px; border-top:1.5px solid #E5E5E5; display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:11px; font-weight:700; color:#888888;">Xoá toàn bộ lịch sử tập trên máy</span>
+          <button type="button" onclick="promptClearData()"
+            style="padding:6px 10px; border-radius:10px; background:#FFE4E4; border-bottom:2px solid #FFC6C6; color:#FF4B4B; font-size:11px; font-weight:900;">
+            Đặt lại dữ liệu
+          </button>
         </div>
       </div>
     </div>
@@ -1881,74 +1881,24 @@
     }
 
     /* --------------------------------------------------------------------------
-       3. MULTI-USER MANAGEMENT (z-50)
+       3. SETTINGS MODAL (VOLUME CALCULATION + BACKUP / RESTORE) (z-50)
        -------------------------------------------------------------------------- */
     function getActiveUserObj() {
       return appStore.users.find(u => u.id === appStore.activeUserId) || appStore.users[0];
     }
 
-    function getUserColorObj(colorId) {
-      return USER_COLORS.find(c => c.id === colorId) || USER_COLORS[0];
-    }
-
-    function renderHeaderUserBadge() {
-      const user = getActiveUserObj();
-      if (!user) return;
-      const color = getUserColorObj(user.color);
-      const avatarEl = document.getElementById('header-user-avatar');
-      avatarEl.style.backgroundColor = color.hex;
-      avatarEl.style.color = color.textHex;
-      avatarEl.textContent = (user.name || 'U').trim().charAt(0).toUpperCase();
-      document.getElementById('header-user-name').textContent = user.name;
-    }
-
-    window.openUserModal = function () {
-      renderUserModalContent();
-      animateOpenSheet('user-modal-backdrop', 'user-modal');
+    window.openSettingsModal = function () {
+      renderSettingsModalContent();
+      animateOpenSheet('settings-modal-backdrop', 'settings-modal');
     };
 
-    window.closeUserModal = function () {
-      animateCloseSheet('user-modal-backdrop', 'user-modal');
+    window.closeSettingsModal = function () {
+      animateCloseSheet('settings-modal-backdrop', 'settings-modal');
     };
 
-    function renderUserModalContent() {
-      const listEl = document.getElementById('user-profiles-list');
-      listEl.innerHTML = '';
-
-      appStore.users.forEach(user => {
-        const isActive = user.id === appStore.activeUserId;
-        const color = getUserColorObj(user.color);
-        const uWorkouts = appStore.workoutsByUser[user.id] || {};
-        const count = Object.values(uWorkouts).filter(w => (w.exercises && w.exercises.length > 0) || (w.title && w.title.trim())).length;
-
-        const row = document.createElement('div');
-        row.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; border-radius:16px; border:2px solid ${isActive ? '#1CB0F6' : '#E5E5E5'}; border-bottom-width:4px; background:${isActive ? '#DDF4FF' : '#FFFFFF'};`;
-
-        row.innerHTML = `
-          <button type="button" onclick="switchActiveUser('${user.id}')" style="display:flex; align-items:center; gap:10px; flex:1; min-width:0; background:transparent; text-align:left; padding:0;">
-            <span style="width:36px; height:36px; border-radius:11px; background:${color.hex}; color:${color.textHex}; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-              ${escapeHtml((user.name || 'U').trim().charAt(0).toUpperCase())}
-            </span>
-            <div style="min-width:0; flex:1;">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span style="font-size:14px; font-weight:900; color:#3C3C3C;" class="truncate-text">${escapeHtml(user.name)}</span>
-                ${isActive ? '<span style="padding:2px 7px; border-radius:8px; background:#1CB0F6; color:#FFFFFF; font-size:10px; font-weight:900; flex-shrink:0;">Đang chọn</span>' : ''}
-              </div>
-              <p style="margin:2px 0 0; font-size:12px; font-weight:700; color:#777777;">${count} buổi tập đã lưu</p>
-            </div>
-          </button>
-          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-            <button type="button" onclick="promptRenameUser('${user.id}')" class="mini-action-btn" aria-label="Đổi tên">Sửa</button>
-            ${appStore.users.length > 1 ? `<button type="button" onclick="promptDeleteUser('${user.id}')" class="mini-action-btn danger" aria-label="Xoá">Xoá</button>` : ''}
-          </div>
-        `;
-        listEl.appendChild(row);
-      });
-
+    function renderSettingsModalContent() {
       const activeUser = getActiveUserObj();
-      const currentMode = (activeUser && activeUser.volumeMode) || 'all_volume';
-      const badgeEl = document.getElementById('volume-mode-user-badge');
-      if (badgeEl && activeUser) badgeEl.textContent = activeUser.name;
+      const currentMode = (activeUser && activeUser.volumeMode) || 'done_volume';
 
       const modes = [
         {
@@ -1986,13 +1936,6 @@
           `;
         }).join('');
       }
-
-      const swatchesEl = document.getElementById('user-color-swatches');
-      swatchesEl.innerHTML = USER_COLORS.map(c => `
-        <button type="button" onclick="selectNewUserColor('${c.id}')"
-          style="width:24px; height:24px; border-radius:999px; background:${c.hex}; border:${selectedNewUserColor === c.id ? '3px solid #3C3C3C' : '2px solid transparent'}; opacity:${selectedNewUserColor === c.id ? '1' : '0.6'};">
-        </button>
-      `).join('');
     }
 
     window.setActiveUserVolumeMode = function (modeId) {
@@ -2000,103 +1943,8 @@
       if (!user) return;
       user.volumeMode = modeId;
       persistData(false);
-      renderUserModalContent();
+      renderSettingsModalContent();
       showAutoSavePill('Đã đổi cách tính chỉ số');
-    };
-
-    window.selectNewUserColor = function (colorId) {
-      selectedNewUserColor = colorId;
-      renderUserModalContent();
-    };
-
-    window.switchActiveUser = function (userId) {
-      if (!appStore.users.some(u => u.id === userId)) return;
-      appStore.activeUserId = userId;
-      if (!appStore.workoutsByUser[userId]) appStore.workoutsByUser[userId] = {};
-      workouts = appStore.workoutsByUser[userId];
-      persistData(false);
-      closeUserModal();
-      renderMainScreen();
-      showAutoSavePill(`Đã chuyển sang: ${getActiveUserObj().name}`);
-    };
-
-    window.createNewUser = function () {
-      const input = document.getElementById('new-user-name');
-      const name = (input.value || '').trim();
-      if (!name) {
-        showAutoSavePill('Vui lòng nhập tên người dùng');
-        input.focus();
-        return;
-      }
-      const newId = 'user_' + Date.now();
-      appStore.users.push({ id: newId, name, color: selectedNewUserColor, volumeMode: 'done_volume' });
-      appStore.workoutsByUser[newId] = {};
-      appStore.activeUserId = newId;
-      workouts = appStore.workoutsByUser[newId];
-      input.value = '';
-      persistData(false);
-      closeUserModal();
-      renderMainScreen();
-      showAutoSavePill(`Đã tạo hồ sơ: ${name}`);
-    };
-
-    window.promptRenameUser = function (userId) {
-      const user = appStore.users.find(u => u.id === userId);
-      if (!user) return;
-      document.getElementById('confirm-title').textContent = 'Đổi tên người dùng';
-      document.getElementById('confirm-message').innerHTML = `
-        <input type="text" id="rename-user-input" class="dark-input" maxlength="20" value="${escapeHtml(user.name)}" />
-      `;
-      const okBtn = document.getElementById('confirm-ok-btn');
-      okBtn.style.background = '#F97316';
-      okBtn.style.color = '#09090B';
-      okBtn.textContent = 'Lưu tên';
-
-      const close = () => {
-        closeConfirmModal();
-        setTimeout(() => {
-          okBtn.style.background = '#EF4444';
-          okBtn.style.color = '#FFFFFF';
-          okBtn.textContent = 'Đồng ý';
-        }, 280);
-      };
-
-      okBtn.onclick = () => {
-        const nextName = (document.getElementById('rename-user-input').value || '').trim();
-        if (nextName) {
-          user.name = nextName;
-          persistData(false);
-          renderUserModalContent();
-          renderMainScreen();
-          showAutoSavePill('Đã đổi tên');
-        }
-        close();
-      };
-      document.getElementById('confirm-cancel-btn').onclick = close;
-      animateOpenOverlay('confirm-modal', 'flex');
-    };
-
-    window.promptDeleteUser = function (userId) {
-      if (appStore.users.length <= 1) return;
-      const user = appStore.users.find(u => u.id === userId);
-      if (!user) return;
-
-      openConfirm(
-        `Xoá hồ sơ "${user.name}"?`,
-        'Toàn bộ lịch tập của người này trên thiết bị sẽ bị xoá vĩnh viễn.',
-        () => {
-          appStore.users = appStore.users.filter(u => u.id !== userId);
-          delete appStore.workoutsByUser[userId];
-          if (appStore.activeUserId === userId) {
-            appStore.activeUserId = appStore.users[0].id;
-            workouts = appStore.workoutsByUser[appStore.activeUserId] || {};
-          }
-          persistData(false);
-          renderUserModalContent();
-          renderMainScreen();
-          showAutoSavePill(`Đã xoá ${user.name}`);
-        }
-      );
     };
 
     /* --------------------------------------------------------------------------
@@ -2210,7 +2058,6 @@
     }
 
     function renderMainScreen(slideDir = null) {
-      renderHeaderUserBadge();
       const todayStr = formatDateKey(new Date());
       document.getElementById('header-day-label').textContent = formatShortHeaderDate(selectedDateStr);
 
@@ -3190,7 +3037,7 @@
             throw new Error();
           }
           persistData(false);
-          renderCalendarModal();
+          closeSettingsModal();
           renderMainScreen();
           showAutoSavePill('Khôi phục dữ liệu thành công');
         } catch {
@@ -3202,17 +3049,16 @@
     };
 
     window.promptClearData = function () {
-      const user = getActiveUserObj();
       openConfirm(
-        `Xoá dữ liệu của "${user.name}"?`,
-        `Chỉ lịch sử tập của ${user.name} bị xoá, dữ liệu của người dùng khác vẫn được giữ nguyên.`,
+        'Đặt lại toàn bộ dữ liệu?',
+        'Toàn bộ lịch sử tập luyện đã lưu trên thiết bị này sẽ bị xoá vĩnh viễn.',
         () => {
           workouts = {};
           appStore.workoutsByUser[appStore.activeUserId] = workouts;
           persistData(false);
-          renderCalendarModal();
+          closeSettingsModal();
           renderMainScreen();
-          showAutoSavePill(`Đã đặt lại dữ liệu của ${user.name}`);
+          showAutoSavePill('Đã đặt lại dữ liệu');
         }
       );
     };
