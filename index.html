@@ -368,19 +368,70 @@
     }
 
     .duration-box {
-      width: 96px;
+      width: 124px;
       flex-shrink: 0;
       position: relative;
     }
 
+    .duration-input-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .duration-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
     .duration-unit {
       position: absolute;
-      right: 10px;
-      bottom: 12px;
-      font-size: 11px;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
       font-weight: 800;
       color: var(--text-muted);
       pointer-events: none;
+    }
+
+    .timer-action-btn {
+      height: 42px;
+      padding: 0 9px;
+      border-radius: 13px;
+      background-color: var(--duo-green);
+      border-bottom: 3px solid var(--duo-green-lip);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .timer-action-btn.running {
+      background-color: var(--duo-red);
+      border-bottom-color: var(--duo-red-lip);
+      animation: timerPulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 75, 75, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(255, 75, 75, 0); }
+    }
+
+    .live-timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--duo-red);
+      font-variant-numeric: tabular-nums;
     }
 
     .chips-scroll {
@@ -1219,16 +1270,28 @@
           </div>
 
           <div class="duration-box">
-            <label for="session-duration" class="field-label">Thời gian</label>
-            <input type="number" inputmode="numeric" id="session-duration" class="dark-input" style="padding-right:38px;" min="0" max="300" placeholder="45" oninput="handleSessionMetaChange()" />
-            <span class="duration-unit">phút</span>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+              <label for="session-duration" class="field-label" style="margin-bottom:0;">Thời gian</label>
+              <span id="live-timer-readout" class="live-timer-pill is-hidden">00:00</span>
+            </div>
+            <div class="duration-input-row">
+              <div class="duration-input-wrap">
+                <input type="number" inputmode="numeric" id="session-duration" class="dark-input" style="padding:10px 28px 10px 8px; text-align:center;" min="0" max="300" placeholder="45" oninput="handleSessionMetaChange()" />
+                <span class="duration-unit">ph</span>
+              </div>
+              <button type="button" id="btn-workout-timer" class="timer-action-btn" onclick="toggleWorkoutTimer()" aria-label="Bấm giờ buổi tập">
+                <span id="timer-btn-icon">▶</span>
+                <span id="timer-btn-text">Start</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <div id="quick-title-chips" class="chips-scroll no-scrollbar">
           <button type="button" class="chip-btn" onclick="setQuickTitle('Lưng & Xô')">Lưng & Xô</button>
           <button type="button" class="chip-btn" onclick="setQuickTitle('Ngực')">Ngực</button>
-          <button type="button" class="chip-btn" onclick="setQuickTitle('Tay trước & sau')">Tay trước & sau</button>
+          <button type="button" class="chip-btn" onclick="setQuickTitle('Tay trước')">Tay trước</button>
+          <button type="button" class="chip-btn" onclick="setQuickTitle('Tay sau')">Tay sau</button>
           <button type="button" class="chip-btn" onclick="setQuickTitle('Chân nhẹ')">Chân nhẹ</button>
           <button type="button" class="chip-btn" onclick="setQuickTitle('Vai & Core')">Vai & Core</button>
         </div>
@@ -2077,10 +2140,88 @@
       const hasDuration = Number(w.duration) > 0;
       const hasExercises = (w.exercises || []).length > 0;
       const hasSoccer = !!w.hasSoccer;
-      if (!hasTitle && !hasDuration && !hasExercises && !hasSoccer) {
+      const hasActiveTimer = Number(w.timerStartTs) > 0;
+      if (!hasTitle && !hasDuration && !hasExercises && !hasSoccer && !hasActiveTimer) {
         delete workouts[dateStr];
       }
     }
+
+    let workoutTimerInterval = null;
+
+    function formatElapsedClock(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(secs).padStart(2, '0');
+      return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    function syncWorkoutTimerUI() {
+      const w = workouts[selectedDateStr];
+      const btn = document.getElementById('btn-workout-timer');
+      const iconEl = document.getElementById('timer-btn-icon');
+      const textEl = document.getElementById('timer-btn-text');
+      const readoutEl = document.getElementById('live-timer-readout');
+      const durInput = document.getElementById('session-duration');
+      if (!btn || !readoutEl) return;
+
+      const startTs = w && Number(w.timerStartTs) > 0 ? Number(w.timerStartTs) : 0;
+
+      if (startTs > 0) {
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - startTs) / 1000));
+        const liveMins = Math.floor(elapsedSec / 60);
+        btn.classList.add('running');
+        iconEl.textContent = '■';
+        textEl.textContent = 'Stop';
+        readoutEl.textContent = formatElapsedClock(elapsedSec);
+        readoutEl.classList.remove('is-hidden');
+        if (document.activeElement !== durInput) {
+          durInput.value = liveMins > 0 ? liveMins : '';
+        }
+      } else {
+        btn.classList.remove('running');
+        iconEl.textContent = '▶';
+        textEl.textContent = 'Start';
+        readoutEl.classList.add('is-hidden');
+      }
+    }
+
+    function ensureTimerTickerRunning() {
+      if (workoutTimerInterval) return;
+      workoutTimerInterval = setInterval(() => {
+        const w = workouts[selectedDateStr];
+        if (w && Number(w.timerStartTs) > 0) {
+          syncWorkoutTimerUI();
+        }
+      }, 1000);
+    }
+
+    window.toggleWorkoutTimer = function () {
+      const w = ensureCurrentWorkoutObject();
+      const startTs = Number(w.timerStartTs) || 0;
+
+      if (startTs > 0) {
+        // STOP: compute total elapsed minutes (at least 1 minute if >= 10s, rounded)
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - startTs) / 1000));
+        const totalMinutes = elapsedSec < 10 ? 0 : Math.max(1, Math.round(elapsedSec / 60));
+        delete w.timerStartTs;
+        w.duration = totalMinutes;
+        document.getElementById('session-duration').value = totalMinutes > 0 ? totalMinutes : '';
+        syncWorkoutTimerUI();
+        cleanupEmptyWorkoutIfNeeded(selectedDateStr);
+        persistData(false);
+        showAutoSavePill(`Đã dừng: ${totalMinutes} phút (${formatElapsedClock(elapsedSec)})`);
+      } else {
+        // START: record start timestamp (if already had minutes, resume from those minutes)
+        const existingMins = Math.max(0, parseInt(w.duration, 10) || 0);
+        w.timerStartTs = Date.now() - existingMins * 60 * 1000;
+        syncWorkoutTimerUI();
+        ensureTimerTickerRunning();
+        persistData(false);
+        showAutoSavePill('Bắt đầu tính giờ buổi tập');
+      }
+    };
 
     function syncSoccerControlsUI(w) {
       const btn = document.getElementById('btn-toggle-soccer');
@@ -2144,6 +2285,10 @@
       const w = ensureCurrentWorkoutObject();
       w.title = document.getElementById('session-title').value;
       const durVal = document.getElementById('session-duration').value;
+      if (document.activeElement === document.getElementById('session-duration') && w.timerStartTs) {
+        delete w.timerStartTs;
+        syncWorkoutTimerUI();
+      }
       w.duration = durVal === '' ? '' : parseInt(durVal, 10);
       syncQuickTitleChipsState(w.title);
       cleanupEmptyWorkoutIfNeeded(selectedDateStr);
@@ -2221,6 +2366,8 @@
       document.getElementById('session-duration').value = w && w.duration ? w.duration : '';
       syncQuickTitleChipsState(currentTitle);
       syncSoccerControlsUI(w);
+      syncWorkoutTimerUI();
+      ensureTimerTickerRunning();
 
       const emptyState = document.getElementById('empty-workout-state');
       const listContainer = document.getElementById('exercise-cards-list');
