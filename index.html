@@ -905,6 +905,82 @@
       color: var(--duo-blue-text);
     }
 
+    /* Soccer Badge on Calendar Day Cell */
+    .cal-day-soccer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5px;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background-color: #E5F8D6;
+      border: 1px solid #9EE36D;
+      color: #2E7D00;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+
+    /* Soccer Toggle & Goals Stepper Bar on Main Screen */
+    .soccer-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 2px solid #F0F0F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .soccer-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-subtle);
+      border-bottom-width: 3px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .soccer-toggle-btn.active {
+      background-color: var(--duo-green-soft);
+      border-color: var(--duo-green);
+      color: var(--duo-green-text);
+      font-weight: 900;
+    }
+
+    .soccer-goals-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #F7F7F7;
+      border: 2px solid #E5E5E5;
+      border-radius: 999px;
+      padding: 3px 6px;
+    }
+
+    .goal-step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: #FFFFFF;
+      border: 1.5px solid #DCDCDC;
+      border-bottom-width: 2px;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
     /* Duolingo Streak Top Cards & Challenge Bar */
     .duo-streak-grid {
       display: grid;
@@ -1155,6 +1231,21 @@
           <button type="button" class="chip-btn" onclick="setQuickTitle('Tay trước & sau')">Tay trước & sau</button>
           <button type="button" class="chip-btn" onclick="setQuickTitle('Chân nhẹ')">Chân nhẹ</button>
           <button type="button" class="chip-btn" onclick="setQuickTitle('Vai & Core')">Vai & Core</button>
+        </div>
+
+        <!-- Soccer & Goals Bar -->
+        <div class="soccer-bar">
+          <button type="button" id="btn-toggle-soccer" class="soccer-toggle-btn" onclick="toggleDaySoccer()">
+            <span style="font-size:14px; line-height:1;">⚽</span>
+            <span id="soccer-toggle-label">Đá bóng</span>
+          </button>
+
+          <div id="soccer-goals-controls" class="soccer-goals-stepper is-hidden">
+            <span style="font-size:11px; font-weight:800; color:#777777; padding-left:4px;">Bàn thắng:</span>
+            <button type="button" class="goal-step-btn" onclick="adjustSoccerGoals(-1)" aria-label="Giảm bàn thắng">−</button>
+            <span id="soccer-goals-count" style="min-width:18px; text-align:center; font-size:13px; font-weight:900; color:#3B8A00;">0</span>
+            <button type="button" class="goal-step-btn" onclick="adjustSoccerGoals(1)" aria-label="Tăng bàn thắng">+</button>
+          </div>
         </div>
       </section>
 
@@ -1971,6 +2062,8 @@
           date: selectedDateStr,
           title: '',
           duration: '',
+          hasSoccer: false,
+          goals: 0,
           exercises: []
         };
       }
@@ -1983,10 +2076,54 @@
       const hasTitle = (w.title || '').trim().length > 0;
       const hasDuration = Number(w.duration) > 0;
       const hasExercises = (w.exercises || []).length > 0;
-      if (!hasTitle && !hasDuration && !hasExercises) {
+      const hasSoccer = !!w.hasSoccer;
+      if (!hasTitle && !hasDuration && !hasExercises && !hasSoccer) {
         delete workouts[dateStr];
       }
     }
+
+    function syncSoccerControlsUI(w) {
+      const btn = document.getElementById('btn-toggle-soccer');
+      const label = document.getElementById('soccer-toggle-label');
+      const controls = document.getElementById('soccer-goals-controls');
+      const countEl = document.getElementById('soccer-goals-count');
+      if (!btn || !controls || !countEl) return;
+
+      const active = !!(w && w.hasSoccer);
+      const goals = active ? (Math.max(0, parseInt(w.goals, 10) || 0)) : 0;
+
+      btn.classList.toggle('active', active);
+      label.textContent = active ? 'Có đá bóng ✓' : 'Đá bóng';
+      if (active) {
+        controls.classList.remove('is-hidden');
+        countEl.textContent = goals;
+      } else {
+        controls.classList.add('is-hidden');
+      }
+    }
+
+    window.toggleDaySoccer = function () {
+      const w = ensureCurrentWorkoutObject();
+      w.hasSoccer = !w.hasSoccer;
+      if (w.hasSoccer && (w.goals === undefined || w.goals === null)) {
+        w.goals = 0;
+      }
+      if (!w.hasSoccer) {
+        w.goals = 0;
+      }
+      syncSoccerControlsUI(w);
+      cleanupEmptyWorkoutIfNeeded(selectedDateStr);
+      persistData(true);
+    };
+
+    window.adjustSoccerGoals = function (delta) {
+      const w = ensureCurrentWorkoutObject();
+      w.hasSoccer = true;
+      const cur = Math.max(0, parseInt(w.goals, 10) || 0);
+      w.goals = Math.max(0, cur + delta);
+      syncSoccerControlsUI(w);
+      persistData(true);
+    };
 
     function parseSessionTitleParts(titleVal) {
       return (titleVal || '')
@@ -2083,6 +2220,7 @@
       document.getElementById('session-title').value = currentTitle;
       document.getElementById('session-duration').value = w && w.duration ? w.duration : '';
       syncQuickTitleChipsState(currentTitle);
+      syncSoccerControlsUI(w);
 
       const emptyState = document.getElementById('empty-workout-state');
       const listContainer = document.getElementById('exercise-cards-list');
@@ -2909,12 +3047,14 @@
       for (let day = 1; day <= daysInMonth; day++) {
         const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const w = workouts[dateKey];
-        const hasWorkout = w && ((w.exercises && w.exercises.length > 0) || (w.title && w.title.trim().length > 0));
-        const completed = hasWorkout && isWorkoutCompleted(w);
-        const planned = hasWorkout && !completed;
+        const hasGym = w && ((w.exercises && w.exercises.length > 0) || (w.title && w.title.trim().length > 0));
+        const hasSoccer = !!(w && w.hasSoccer);
+        const goalsCount = hasSoccer ? (Math.max(0, parseInt(w.goals, 10) || 0)) : 0;
+        const completed = hasGym && isWorkoutCompleted(w);
+        const planned = hasGym && !completed;
         const isSelected = dateKey === calendarPreviewDateStr;
         const isToday = dateKey === todayStr;
-        const muscleLabel = hasWorkout ? inferDayMuscleLabel(w) : '';
+        const muscleLabel = hasGym ? inferDayMuscleLabel(w) : '';
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2926,6 +3066,7 @@
         btn.innerHTML = `
           <span class="cal-day-num">${day}</span>
           ${muscleLabel ? `<span class="cal-day-muscle">${escapeHtml(muscleLabel)}</span>` : ''}
+          ${hasSoccer ? `<span class="cal-day-soccer"><span>⚽</span><span>${goalsCount}</span></span>` : ''}
         `;
         gridEl.appendChild(btn);
       }
@@ -2940,29 +3081,45 @@
       const exListEl = document.getElementById('cal-preview-exercises');
       const copyBtn = document.getElementById('cal-copy-today-btn');
 
-      if (!pw || ((!pw.exercises || pw.exercises.length === 0) && !(pw.title && pw.title.trim()))) {
+      const previewHasGym = pw && ((pw.exercises && pw.exercises.length > 0) || (pw.title && pw.title.trim()));
+      const previewHasSoccer = !!(pw && pw.hasSoccer);
+      const previewGoals = previewHasSoccer ? (Math.max(0, parseInt(pw.goals, 10) || 0)) : 0;
+
+      if (!previewHasGym && !previewHasSoccer) {
         titleEl.textContent = `${weekdayOnly}: Nghỉ ngơi / Chưa có lịch`;
         durEl.textContent = '';
         exListEl.innerHTML = '<p style="margin:0; color:#AFAFAF; font-size:12px; font-weight:700;">Chưa có bài tập được ghi trong ngày này.</p>';
         copyBtn.disabled = true;
         copyBtn.style.opacity = '0.4';
       } else {
-        const sessionLabel = inferDayMuscleLabel(pw) || 'Buổi tập sức mạnh';
+        const sessionLabel = previewHasGym ? (inferDayMuscleLabel(pw) || 'Buổi tập sức mạnh') : 'Đá bóng';
         titleEl.textContent = `${weekdayOnly}: ${sessionLabel}`;
         durEl.textContent = pw.duration ? `${pw.duration} phút` : '';
-        copyBtn.disabled = false;
-        copyBtn.style.opacity = '1';
+        copyBtn.disabled = !previewHasGym;
+        copyBtn.style.opacity = previewHasGym ? '1' : '0.4';
 
-        if (!pw.exercises || pw.exercises.length === 0) {
-          exListEl.innerHTML = '<p style="margin:0; color:#777777; font-size:12px; font-weight:700;">Chưa có chi tiết bài tập.</p>';
-        } else {
-          exListEl.innerHTML = pw.exercises.map(ex => `
+        let previewBlocks = [];
+        if (previewHasSoccer) {
+          previewBlocks.push(`
+            <div style="background:#E5F8D6; border:2px solid #9EE36D; border-radius:12px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-weight:900; color:#3B8A00;">⚽ Đá bóng</span>
+              <span style="font-size:12px; font-weight:900; color:#2E7D00; background:#FFFFFF; padding:2px 8px; border-radius:999px; border:1.5px solid #9EE36D;">${previewGoals} bàn thắng</span>
+            </div>
+          `);
+        }
+
+        if (pw.exercises && pw.exercises.length > 0) {
+          previewBlocks.push(...pw.exercises.map(ex => `
             <div style="background:#F7F7F7; border:2px solid #E5E5E5; border-radius:12px; padding:8px 10px;">
               <div style="font-weight:800; color:#3C3C3C;">${escapeHtml(ex.name)}</div>
               <div style="font-size:11px; font-weight:800; color:#1482B8; margin-top:2px;">${escapeHtml(formatSetsCompactSummary(ex.sets))}</div>
             </div>
-          `).join('');
+          `));
+        } else if (!previewHasSoccer) {
+          previewBlocks.push('<p style="margin:0; color:#777777; font-size:12px; font-weight:700;">Chưa có chi tiết bài tập.</p>');
         }
+
+        exListEl.innerHTML = previewBlocks.join('');
       }
     }
 
