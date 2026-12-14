@@ -1680,16 +1680,29 @@
     </div>
 
     <div class="sheet-body">
-      <!-- Calendar Soccer Display Toggle -->
-      <div style="background:#F7F7F7; border:2px solid #E5E5E5; border-radius:18px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <div style="min-width:0;">
-          <span style="display:block; font-size:13px; font-weight:900; color:#3C3C3C;">⚽ Hiển thị đá bóng trên Lịch</span>
-          <span style="display:block; font-size:11px; font-weight:700; color:#777777; margin-top:2px;">Bật/tắt huy hiệu đá bóng & số bàn thắng trên ô lịch tháng.</span>
+      <!-- Soccer & Goals Display Toggles -->
+      <div style="background:#F7F7F7; border:2px solid #E5E5E5; border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="min-width:0;">
+            <span style="display:block; font-size:13px; font-weight:900; color:#3C3C3C;">⚽ Hiển thị đá bóng</span>
+            <span style="display:block; font-size:11px; font-weight:700; color:#777777; margin-top:2px;">Bật/tắt mục đá bóng trên Lịch & Tổng hợp thống kê.</span>
+          </div>
+          <button type="button" id="btn-toggle-cal-soccer" onclick="toggleShowSoccerOnCalendar()"
+            style="padding:8px 14px; border-radius:999px; font-size:12px; font-weight:900; flex-shrink:0;">
+            Đang bật
+          </button>
         </div>
-        <button type="button" id="btn-toggle-cal-soccer" onclick="toggleShowSoccerOnCalendar()"
-          style="padding:8px 14px; border-radius:999px; font-size:12px; font-weight:900; flex-shrink:0;">
-          Đang bật
-        </button>
+
+        <div id="setting-soccer-goals-row" style="padding-top:10px; border-top:1.5px solid #E5E5E5; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="min-width:0;">
+            <span style="display:block; font-size:13px; font-weight:900; color:#3C3C3C;">🥅 Hiển thị số bàn thắng</span>
+            <span style="display:block; font-size:11px; font-weight:700; color:#777777; margin-top:2px;">Bật/tắt số bàn thắng trên ô lịch, chi tiết ngày & thống kê.</span>
+          </div>
+          <button type="button" id="btn-toggle-cal-goals" onclick="toggleShowSoccerGoals()"
+            style="padding:8px 14px; border-radius:999px; font-size:12px; font-weight:900; flex-shrink:0;">
+            Đang bật
+          </button>
+        </div>
       </div>
 
       <!-- Volume Calculation Mode Setting -->
@@ -2205,31 +2218,57 @@
       return !!appStore.showSoccerOnCalendar;
     }
 
+    function isSoccerGoalsShown() {
+      if (!isSoccerShownOnCalendar()) return false;
+      if (appStore.showSoccerGoals === undefined) return true;
+      return !!appStore.showSoccerGoals;
+    }
+
+    function applyTogglePillStyle(btn, isOn, disabled = false) {
+      if (!btn) return;
+      btn.disabled = disabled;
+      btn.style.opacity = disabled ? '0.45' : '1';
+      btn.textContent = isOn ? 'Đang bật ✓' : 'Đang tắt';
+      btn.style.backgroundColor = isOn ? '#58CC02' : '#FFFFFF';
+      btn.style.border = isOn ? '2px solid #58CC02' : '2px solid #D4D4D4';
+      btn.style.borderBottomWidth = '3px';
+      btn.style.borderBottomColor = isOn ? '#46A302' : '#BDBDBD';
+      btn.style.color = isOn ? '#FFFFFF' : '#777777';
+    }
+
     window.toggleShowSoccerOnCalendar = function () {
       appStore.showSoccerOnCalendar = !isSoccerShownOnCalendar();
       persistData(false);
       renderSettingsModalContent();
+      syncSoccerControlsUI(workouts[selectedDateStr]);
       const calModal = document.getElementById('calendar-modal');
       if (calModal && calModal.classList.contains('open')) {
         renderCalendarModal();
       }
-      showAutoSavePill(appStore.showSoccerOnCalendar ? 'Đã bật hiển thị đá bóng trên Lịch' : 'Đã tắt hiển thị đá bóng trên Lịch');
+      showAutoSavePill(appStore.showSoccerOnCalendar ? 'Đã bật hiển thị đá bóng' : 'Đã tắt hiển thị đá bóng');
+    };
+
+    window.toggleShowSoccerGoals = function () {
+      if (!isSoccerShownOnCalendar()) return;
+      appStore.showSoccerGoals = !isSoccerGoalsShown();
+      persistData(false);
+      renderSettingsModalContent();
+      syncSoccerControlsUI(workouts[selectedDateStr]);
+      const calModal = document.getElementById('calendar-modal');
+      if (calModal && calModal.classList.contains('open')) {
+        renderCalendarModal();
+      }
+      showAutoSavePill(appStore.showSoccerGoals ? 'Đã bật hiển thị số bàn thắng' : 'Đã tắt hiển thị số bàn thắng');
     };
 
     function renderSettingsModalContent() {
       const activeUser = getActiveUserObj();
       const currentMode = (activeUser && activeUser.volumeMode) || 'done_volume';
 
-      const soccerToggleBtn = document.getElementById('btn-toggle-cal-soccer');
-      if (soccerToggleBtn) {
-        const showSoccer = isSoccerShownOnCalendar();
-        soccerToggleBtn.textContent = showSoccer ? 'Đang bật ✓' : 'Đang tắt';
-        soccerToggleBtn.style.backgroundColor = showSoccer ? '#58CC02' : '#FFFFFF';
-        soccerToggleBtn.style.border = showSoccer ? '2px solid #58CC02' : '2px solid #D4D4D4';
-        soccerToggleBtn.style.borderBottomWidth = '3px';
-        soccerToggleBtn.style.borderBottomColor = showSoccer ? '#46A302' : '#BDBDBD';
-        soccerToggleBtn.style.color = showSoccer ? '#FFFFFF' : '#777777';
-      }
+      const showSoccer = isSoccerShownOnCalendar();
+      const showGoals = appStore.showSoccerGoals === undefined ? true : !!appStore.showSoccerGoals;
+      applyTogglePillStyle(document.getElementById('btn-toggle-cal-soccer'), showSoccer, false);
+      applyTogglePillStyle(document.getElementById('btn-toggle-cal-goals'), showGoals, !showSoccer);
 
       const modes = [
         {
@@ -2449,7 +2488,7 @@
 
       btn.classList.toggle('active', active);
       label.textContent = active ? 'Có đá bóng ✓' : 'Đá bóng';
-      if (active) {
+      if (active && isSoccerGoalsShown()) {
         controls.classList.remove('is-hidden');
         countEl.textContent = goals;
       } else {
@@ -3441,7 +3480,7 @@
         btn.innerHTML = `
           <span class="cal-day-num">${day}</span>
           ${muscleLabel ? `<span class="cal-day-muscle">${escapeHtml(muscleLabel)}</span>` : ''}
-          ${hasSoccer ? `<span class="cal-day-soccer"><span>⚽</span><span>${goalsCount}</span></span>` : ''}
+          ${hasSoccer ? `<span class="cal-day-soccer"><span>⚽</span>${isSoccerGoalsShown() ? `<span>${goalsCount}</span>` : ''}</span>` : ''}
         `;
         gridEl.appendChild(btn);
       }
@@ -3457,7 +3496,7 @@
       const copyBtn = document.getElementById('cal-copy-today-btn');
 
       const previewHasGym = pw && ((pw.exercises && pw.exercises.length > 0) || (pw.title && pw.title.trim()));
-      const previewHasSoccer = !!(pw && pw.hasSoccer);
+      const previewHasSoccer = isSoccerShownOnCalendar() && !!(pw && pw.hasSoccer);
       const previewGoals = previewHasSoccer ? (Math.max(0, parseInt(pw.goals, 10) || 0)) : 0;
 
       if (!previewHasGym && !previewHasSoccer) {
@@ -3489,7 +3528,7 @@
           previewBlocks.push(`
             <div style="background:#E5F8D6; border:2px solid #9EE36D; border-radius:12px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between;">
               <span style="font-weight:900; color:#3B8A00;">⚽ Đá bóng</span>
-              <span style="font-size:12px; font-weight:900; color:#2E7D00; background:#FFFFFF; padding:2px 8px; border-radius:999px; border:1.5px solid #9EE36D;">${previewGoals} bàn thắng</span>
+              ${isSoccerGoalsShown() ? `<span style="font-size:12px; font-weight:900; color:#2E7D00; background:#FFFFFF; padding:2px 8px; border-radius:999px; border:1.5px solid #9EE36D;">${previewGoals} bàn thắng</span>` : `<span style="font-size:11px; font-weight:900; color:#2E7D00;">✓ Có tham gia</span>`}
             </div>
           `);
         }
@@ -3517,6 +3556,91 @@
       return d;
     }
 
+    let statsMuscleScope = 'year'; // 'week' | 'month' | 'year'
+
+    window.setStatsMuscleScope = function (scope) {
+      statsMuscleScope = scope;
+      renderWorkoutStatsView();
+    };
+
+    function normalizeMuscleToken(raw) {
+      const s = (raw || '').trim();
+      if (!s) return '';
+      const lower = s.toLowerCase();
+      if (lower === 'ngực') return 'Ngực';
+      if (lower === 'tay sau' || lower === 'tay trước' || lower === 'tay') {
+        if (lower === 'tay sau') return 'Tay sau';
+        if (lower === 'tay trước') return 'Tay trước';
+        return 'Tay';
+      }
+      if (lower === 'lưng' || lower === 'xô' || lower === 'lưng & xô' || lower === 'xô & lưng' || lower === 'lưng/xô' || lower === 'xô/lưng') {
+        return 'Lưng & Xô';
+      }
+      if (lower === 'chân' || lower === 'chân nhẹ') return 'Chân';
+      if (lower === 'vai') return 'Vai';
+      if (lower === 'core' || lower === 'bụng') return 'Core';
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function extractWorkoutMuscles(w) {
+      if (!w) return [];
+      const found = [];
+      const addUnique = (label) => {
+        const norm = normalizeMuscleToken(label);
+        if (!norm) return;
+        const exists = found.some(x => x.toLowerCase() === norm.toLowerCase());
+        if (!exists) found.push(norm);
+      };
+
+      // 1. Parse session title first if present (e.g., "Ngực + Tay Sau", "Lưng & Xô + Tay trước")
+      if (w.title && w.title.trim()) {
+        const rawTitle = w.title.trim();
+        // Split by '+' or ',' or '/'
+        const parts = rawTitle.split(/[+,/]/).map(p => p.trim()).filter(Boolean);
+        parts.forEach(part => {
+          const pLower = part.toLowerCase();
+          // Keep "Lưng & Xô" together, otherwise split '&' if combining distinct groups like "Ngực & Tay sau" or "Vai & Core"
+          if (pLower.includes('&') && !pLower.includes('lưng') && !pLower.includes('xô')) {
+            part.split('&').forEach(sub => addUnique(sub));
+          } else {
+            addUnique(part);
+          }
+        });
+      }
+
+      // 2. If no title was given, infer distinct muscle groups from exercises in that workout
+      if (found.length === 0 && Array.isArray(w.exercises) && w.exercises.length > 0) {
+        const fullCatalog = getCombinedExerciseCatalog();
+        w.exercises.forEach(ex => {
+          const nameLower = (ex.name || '').trim().toLowerCase();
+          if (nameLower.includes('tay sau') || nameLower.includes('tricep') || nameLower.includes('dips') || nameLower.includes('overhead extension')) {
+            addUnique('Tay sau');
+          } else if (nameLower.includes('tay trước') || nameLower.includes('bicep') || nameLower.includes('curl')) {
+            addUnique('Tay trước');
+          } else if (nameLower.includes('ngực') || nameLower.includes('bench') || nameLower.includes('fly') || nameLower.includes('hít đất')) {
+            addUnique('Ngực');
+          } else if (nameLower.includes('xô') || nameLower.includes('lưng') || nameLower.includes('row') || nameLower.includes('xà đơn') || nameLower.includes('face pull')) {
+            addUnique('Lưng & Xô');
+          } else if (nameLower.includes('chân') || nameLower.includes('squat') || nameLower.includes('rdl') || nameLower.includes('đùi')) {
+            addUnique('Chân');
+          } else if (nameLower.includes('vai') || nameLower.includes('shoulder') || nameLower.includes('lateral')) {
+            addUnique('Vai');
+          } else if (nameLower.includes('core') || nameLower.includes('plank') || nameLower.includes('bụng')) {
+            addUnique('Core');
+          } else {
+            const catItem = fullCatalog.find(c => c.name.trim().toLowerCase() === nameLower);
+            if (catItem && catItem.group) {
+              addUnique(catItem.group);
+            } else {
+              addUnique(ex.name.split('(')[0].trim());
+            }
+          }
+        });
+      }
+
+      return found;
+    }
+
     function renderWorkoutStatsView() {
       const container = document.getElementById('cal-subview-stats');
       if (!container) return;
@@ -3535,6 +3659,8 @@
 
       const activeUser = getActiveUserObj();
       const volumeMode = (activeUser && activeUser.volumeMode) || 'done_volume';
+      const showSoccer = isSoccerShownOnCalendar();
+      const showGoals = isSoccerGoalsShown();
 
       let weekGym = 0, monthGym = 0, yearGym = 0;
       let weekSoccer = 0, monthSoccer = 0, yearSoccer = 0;
@@ -3544,7 +3670,9 @@
       let monthSets = 0, yearSets = 0;
 
       const monthlyCounts = Array(12).fill(0);
-      const muscleTally = {};
+      const muscleTallyWeek = {};
+      const muscleTallyMonth = {};
+      const muscleTallyYear = {};
 
       Object.keys(workouts).forEach(k => {
         const w = workouts[k];
@@ -3572,13 +3700,21 @@
         const inMonth = k.startsWith(refMonthPrefix);
         const inYear = k.startsWith(refYearPrefix);
 
+        const musclesInDay = doneGym ? extractWorkoutMuscles(w) : [];
+
         if (inWeek) {
-          if (doneGym) weekGym++;
+          if (doneGym) {
+            weekGym++;
+            musclesInDay.forEach(m => { muscleTallyWeek[m] = (muscleTallyWeek[m] || 0) + 1; });
+          }
           if (hasSoccer) { weekSoccer++; weekGoals += goals; }
           weekMins += mins;
         }
         if (inMonth) {
-          if (doneGym) monthGym++;
+          if (doneGym) {
+            monthGym++;
+            musclesInDay.forEach(m => { muscleTallyMonth[m] = (muscleTallyMonth[m] || 0) + 1; });
+          }
           if (hasSoccer) { monthSoccer++; monthGoals += goals; }
           monthMins += mins;
           monthVol += wVol;
@@ -3589,8 +3725,7 @@
             yearGym++;
             const mIdx = parseInt(k.split('-')[1], 10) - 1;
             if (mIdx >= 0 && mIdx < 12) monthlyCounts[mIdx]++;
-            const mLabel = inferDayMuscleLabel(w) || 'Khác';
-            muscleTally[mLabel] = (muscleTally[mLabel] || 0) + 1;
+            musclesInDay.forEach(m => { muscleTallyYear[m] = (muscleTallyYear[m] || 0) + 1; });
           }
           if (hasSoccer) { yearSoccer++; yearGoals += goals; }
           yearMins += mins;
@@ -3619,18 +3754,36 @@
         `;
       }).join('');
 
-      const sortedMuscles = Object.entries(muscleTally).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const activeTally = statsMuscleScope === 'week'
+        ? muscleTallyWeek
+        : (statsMuscleScope === 'month' ? muscleTallyMonth : muscleTallyYear);
+
+      const sortedMuscles = Object.entries(activeTally).sort((a, b) => b[1] - a[1]);
       const muscleChipsHtml = sortedMuscles.length > 0
         ? sortedMuscles.map(([label, cnt]) => `
             <span style="display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border-radius:999px; background:#FFF4D6; border:1.5px solid #FFD666; color:#B86E00; font-size:12px; font-weight:900;">
               <span>${escapeHtml(label)}</span>
-              <span style="background:#FFFFFF; padding:1px 7px; border-radius:999px; color:#3C3C3C;">${cnt}</span>
+              <span style="background:#FFFFFF; padding:1px 7px; border-radius:999px; color:#3C3C3C;">${cnt} buổi</span>
             </span>
           `).join('')
-        : '<span style="font-size:12px; font-weight:700; color:#AFAFAF;">Chưa có buổi tập hoàn thành trong năm nay.</span>';
+        : '<span style="font-size:12px; font-weight:700; color:#AFAFAF;">Chưa có buổi tập hoàn thành trong giai đoạn này.</span>';
 
       const wStartShort = `${String(weekStart.getDate()).padStart(2, '0')}/${String(weekStart.getMonth() + 1).padStart(2, '0')}`;
       const wEndShort = `${String(weekEnd.getDate()).padStart(2, '0')}/${String(weekEnd.getMonth() + 1).padStart(2, '0')}`;
+
+      const soccerCardHtml = showSoccer ? `
+        <div class="duo-streak-card" style="padding:10px;">
+          <div style="font-size:11px; font-weight:900; color:#777777; text-transform:uppercase;">
+            ${showGoals ? '⚽ Đá bóng & Bàn thắng' : '⚽ Đá bóng'}
+          </div>
+          <div style="font-size:13px; font-weight:900; color:#3C3C3C; margin-top:2px;">
+            Tuần: ${weekSoccer} trận${showGoals ? ` (${weekGoals}⚽)` : ''}
+          </div>
+          <div style="font-size:11px; font-weight:800; color:#3B8A00;">
+            Tháng: ${monthSoccer} trận · Năm: ${yearSoccer} trận${showGoals ? ` (${yearGoals}⚽)` : ''}
+          </div>
+        </div>
+      ` : '';
 
       container.innerHTML = `
         <!-- 3-Column Summary: Tuần / Tháng / Năm -->
@@ -3655,8 +3808,8 @@
           </div>
         </div>
 
-        <!-- Secondary Metrics: Thời gian tập & Đá bóng -->
-        <div class="duo-streak-grid">
+        <!-- Secondary Metrics: Thời gian tập & Đá bóng (tuỳ chọn theo Settings) -->
+        <div class="duo-streak-grid" style="${showSoccer ? '' : 'grid-template-columns: 1fr;'}">
           <div class="duo-streak-card" style="padding:10px;">
             <div style="font-size:11px; font-weight:900; color:#777777; text-transform:uppercase;">⏱ Thời gian tập</div>
             <div style="font-size:13px; font-weight:900; color:#3C3C3C; margin-top:2px;">
@@ -3664,19 +3817,29 @@
             </div>
             <div style="font-size:11px; font-weight:800; color:#1482B8;">Năm ${refYear}: ${Math.round(yearMins / 60 * 10) / 10} giờ</div>
           </div>
-          <div class="duo-streak-card" style="padding:10px;">
-            <div style="font-size:11px; font-weight:900; color:#777777; text-transform:uppercase;">⚽ Đá bóng & Bàn thắng</div>
-            <div style="font-size:13px; font-weight:900; color:#3C3C3C; margin-top:2px;">
-              Tuần: ${weekSoccer} trận (${weekGoals}⚽)
-            </div>
-            <div style="font-size:11px; font-weight:800; color:#3B8A00;">Tháng: ${monthSoccer} trận · Năm: ${yearSoccer} trận (${yearGoals}⚽)</div>
-          </div>
+          ${soccerCardHtml}
         </div>
 
-        <!-- Muscle Group Breakdown in Year -->
+        <!-- Muscle Group Breakdown (Tách riêng từng nhóm cơ khi tập ghép) -->
         <div class="surface-card" style="margin-bottom:12px; padding:12px 14px;">
-          <div style="font-size:12px; font-weight:900; color:#3C3C3C; text-transform:uppercase; margin-bottom:8px;">
-            Nhóm cơ tập nhiều nhất (${refYear})
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:900; color:#3C3C3C; text-transform:uppercase;">
+              Số buổi theo nhóm cơ
+            </span>
+            <div style="display:inline-flex; gap:4px; background:#F0F2F5; padding:3px; border-radius:10px;">
+              <button type="button" onclick="setStatsMuscleScope('week')"
+                style="padding:3px 8px; border-radius:7px; font-size:10px; font-weight:900; background:${statsMuscleScope === 'week' ? '#FFFFFF' : 'transparent'}; color:${statsMuscleScope === 'week' ? '#1482B8' : '#777777'};">
+                Tuần
+              </button>
+              <button type="button" onclick="setStatsMuscleScope('month')"
+                style="padding:3px 8px; border-radius:7px; font-size:10px; font-weight:900; background:${statsMuscleScope === 'month' ? '#FFFFFF' : 'transparent'}; color:${statsMuscleScope === 'month' ? '#1482B8' : '#777777'};">
+                Tháng
+              </button>
+              <button type="button" onclick="setStatsMuscleScope('year')"
+                style="padding:3px 8px; border-radius:7px; font-size:10px; font-weight:900; background:${statsMuscleScope === 'year' ? '#FFFFFF' : 'transparent'}; color:${statsMuscleScope === 'year' ? '#1482B8' : '#777777'};">
+                Năm
+              </button>
+            </div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             ${muscleChipsHtml}
