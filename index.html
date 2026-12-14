@@ -71,6 +71,19 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    body.modal-scroll-locked {
+      overflow: hidden !important;
+      position: fixed;
+      width: 100%;
+      left: 0;
+      right: 0;
+      overscroll-behavior: none;
+    }
+
+    .modal-backdrop {
+      touch-action: none;
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -1032,6 +1045,80 @@
       padding: 0;
     }
 
+    /* Calendar Modal Sub-View Tabs (Lịch tháng | Thống kê) */
+    .cal-view-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background-color: #EFEFEF;
+      padding: 4px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .cal-view-tab-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background-color: transparent;
+      color: #777777;
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .cal-view-tab-btn.active {
+      background-color: #FFFFFF;
+      color: #1482B8;
+      box-shadow: 0 2px 0 #D8DCE3;
+    }
+
+    /* Stats Summary Grid (Tuần / Tháng / Năm) */
+    .stats-3col-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stats-kpi-card {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-subtle);
+      border-bottom-width: 4px;
+      border-radius: 18px;
+      padding: 10px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .stats-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .stats-bar-track {
+      flex: 1;
+      height: 12px;
+      background-color: #F0F2F5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stats-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background-color: var(--duo-orange);
+      transition: width 0.35s var(--spring);
+    }
+
     /* Duolingo Streak Top Cards & Challenge Bar */
     .duo-streak-grid {
       display: grid;
@@ -1276,7 +1363,7 @@
             </div>
             <div class="duration-input-row">
               <div class="duration-input-wrap">
-                <input type="number" inputmode="numeric" id="session-duration" class="dark-input" style="padding:10px 28px 10px 8px; text-align:center;" min="0" max="300" placeholder="45" oninput="handleSessionMetaChange()" />
+                <input type="number" inputmode="numeric" id="session-duration" class="dark-input" style="padding:10px 28px 10px 8px; text-align:center;" min="0" max="300" placeholder="0" oninput="handleSessionMetaChange()" />
                 <span class="duration-unit">ph</span>
               </div>
               <button type="button" id="btn-workout-timer" class="timer-action-btn" onclick="toggleWorkoutTimer()" aria-label="Bấm giờ buổi tập">
@@ -1310,6 +1397,20 @@
             <button type="button" class="goal-step-btn" onclick="adjustSoccerGoals(1)" aria-label="Tăng bàn thắng">+</button>
           </div>
         </div>
+      </section>
+
+      <!-- Warm-up (Khởi động) Card -->
+      <section id="warmup-card" class="surface-card" style="padding:12px 13px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="width:24px; height:24px; border-radius:8px; background:#FFF4D6; color:#FF9600; display:inline-flex; align-items:center; justify-content:center; font-size:13px;">🔥</span>
+            <label for="session-warmup" class="field-label" style="margin-bottom:0; color:#3C3C3C;">Khởi động</label>
+          </div>
+          <button type="button" id="btn-warmup-done" class="chip-btn" style="padding:4px 10px; font-size:11px;" onclick="toggleWarmupDone()">
+            Chưa xong
+          </button>
+        </div>
+        <input type="text" id="session-warmup" class="dark-input" style="font-size:13px; padding:9px 11px;" placeholder="VD: Xoay khớp, kéo dây kháng lực 5 phút..." oninput="handleWarmupChange()" />
       </section>
 
       <section id="empty-workout-state" class="empty-box anim-card-in">
@@ -1484,9 +1585,20 @@
         </div>
       </div>
 
-      <!-- 2 Duolingo Top Streak / Milestone Cards -->
-      <div id="cal-month-stats" class="duo-streak-grid"></div>
+      <!-- Segmented View Switcher: Lịch tháng vs Thống kê -->
+      <div class="cal-view-tabs" role="tablist">
+        <button type="button" id="tab-btn-cal-grid" class="cal-view-tab-btn active" onclick="switchCalendarSubView('calendar')">
+          <span>📅</span>
+          <span>Lịch tháng</span>
+        </button>
+        <button type="button" id="tab-btn-cal-stats" class="cal-view-tab-btn" onclick="switchCalendarSubView('stats')">
+          <span>📊</span>
+          <span>Thống kê</span>
+        </button>
+      </div>
 
+      <!-- VIEW 1: CALENDAR GRID + PREVIEW -->
+      <div id="cal-subview-calendar">
       <!-- Main Duolingo White Streak Calendar Card -->
       <div class="duo-cal-card">
         <div style="display:flex; align-items:center; justify-content:space-between; padding:0 4px 10px;">
@@ -1539,7 +1651,10 @@
           </button>
         </div>
       </div>
+      </div>
 
+      <!-- VIEW 2: DEDICATED WORKOUT SUMMARY STATS (TUẦN / THÁNG / NĂM) -->
+      <div id="cal-subview-stats" class="is-hidden"></div>
 
     </div>
   </div>
@@ -1565,6 +1680,18 @@
     </div>
 
     <div class="sheet-body">
+      <!-- Calendar Soccer Display Toggle -->
+      <div style="background:#F7F7F7; border:2px solid #E5E5E5; border-radius:18px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="min-width:0;">
+          <span style="display:block; font-size:13px; font-weight:900; color:#3C3C3C;">⚽ Hiển thị đá bóng trên Lịch</span>
+          <span style="display:block; font-size:11px; font-weight:700; color:#777777; margin-top:2px;">Bật/tắt huy hiệu đá bóng & số bàn thắng trên ô lịch tháng.</span>
+        </div>
+        <button type="button" id="btn-toggle-cal-soccer" onclick="toggleShowSoccerOnCalendar()"
+          style="padding:8px 14px; border-radius:999px; font-size:12px; font-weight:900; flex-shrink:0;">
+          Đang bật
+        </button>
+      </div>
+
       <!-- Volume Calculation Mode Setting -->
       <div style="background:#F7F7F7; border:2px solid #E5E5E5; border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:8px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
@@ -1666,6 +1793,25 @@
     /* --------------------------------------------------------------------------
        ANIMATION HELPERS (SMOOTH SHEET / DRAWER / MODAL TRANSITIONS)
        -------------------------------------------------------------------------- */
+    let lockedScrollY = 0;
+
+    function syncBodyScrollLock() {
+      const openModals = document.querySelectorAll('.bottom-sheet-panel.open, #calendar-modal.open, #confirm-modal.open');
+      if (openModals.length > 0) {
+        if (!document.body.classList.contains('modal-scroll-locked')) {
+          lockedScrollY = window.scrollY || window.pageYOffset || 0;
+          document.body.style.top = `-${lockedScrollY}px`;
+          document.body.classList.add('modal-scroll-locked');
+        }
+      } else {
+        if (document.body.classList.contains('modal-scroll-locked')) {
+          document.body.classList.remove('modal-scroll-locked');
+          document.body.style.top = '';
+          window.scrollTo(0, lockedScrollY);
+        }
+      }
+    }
+
     function animateOpenSheet(backdropId, panelId) {
       const bd = document.getElementById(backdropId);
       const panel = document.getElementById(panelId);
@@ -1674,6 +1820,7 @@
       void panel.offsetWidth;
       bd.classList.add('open');
       panel.classList.add('open');
+      syncBodyScrollLock();
     }
 
     function animateCloseSheet(backdropId, panelId) {
@@ -1681,6 +1828,7 @@
       const panel = document.getElementById(panelId);
       bd.classList.remove('open');
       panel.classList.remove('open');
+      syncBodyScrollLock();
       setTimeout(() => {
         if (!panel.classList.contains('open')) {
           bd.style.display = 'none';
@@ -1694,11 +1842,13 @@
       el.style.display = displayType;
       void el.offsetWidth;
       el.classList.add('open');
+      syncBodyScrollLock();
     }
 
     function animateCloseOverlay(id) {
       const el = document.getElementById(id);
       el.classList.remove('open');
+      syncBodyScrollLock();
       setTimeout(() => {
         if (!el.classList.contains('open')) {
           el.style.display = 'none';
@@ -2050,9 +2200,36 @@
       animateCloseSheet('settings-modal-backdrop', 'settings-modal');
     };
 
+    function isSoccerShownOnCalendar() {
+      if (appStore.showSoccerOnCalendar === undefined) return true;
+      return !!appStore.showSoccerOnCalendar;
+    }
+
+    window.toggleShowSoccerOnCalendar = function () {
+      appStore.showSoccerOnCalendar = !isSoccerShownOnCalendar();
+      persistData(false);
+      renderSettingsModalContent();
+      const calModal = document.getElementById('calendar-modal');
+      if (calModal && calModal.classList.contains('open')) {
+        renderCalendarModal();
+      }
+      showAutoSavePill(appStore.showSoccerOnCalendar ? 'Đã bật hiển thị đá bóng trên Lịch' : 'Đã tắt hiển thị đá bóng trên Lịch');
+    };
+
     function renderSettingsModalContent() {
       const activeUser = getActiveUserObj();
       const currentMode = (activeUser && activeUser.volumeMode) || 'done_volume';
+
+      const soccerToggleBtn = document.getElementById('btn-toggle-cal-soccer');
+      if (soccerToggleBtn) {
+        const showSoccer = isSoccerShownOnCalendar();
+        soccerToggleBtn.textContent = showSoccer ? 'Đang bật ✓' : 'Đang tắt';
+        soccerToggleBtn.style.backgroundColor = showSoccer ? '#58CC02' : '#FFFFFF';
+        soccerToggleBtn.style.border = showSoccer ? '2px solid #58CC02' : '2px solid #D4D4D4';
+        soccerToggleBtn.style.borderBottomWidth = '3px';
+        soccerToggleBtn.style.borderBottomColor = showSoccer ? '#46A302' : '#BDBDBD';
+        soccerToggleBtn.style.color = showSoccer ? '#FFFFFF' : '#777777';
+      }
 
       const modes = [
         {
@@ -2124,7 +2301,9 @@
         workouts[selectedDateStr] = {
           date: selectedDateStr,
           title: '',
-          duration: '',
+          duration: 0,
+          warmup: '',
+          warmupDone: false,
           hasSoccer: false,
           goals: 0,
           exercises: []
@@ -2138,13 +2317,48 @@
       if (!w) return;
       const hasTitle = (w.title || '').trim().length > 0;
       const hasDuration = Number(w.duration) > 0;
+      const hasWarmup = (w.warmup || '').trim().length > 0 || !!w.warmupDone;
       const hasExercises = (w.exercises || []).length > 0;
       const hasSoccer = !!w.hasSoccer;
       const hasActiveTimer = Number(w.timerStartTs) > 0;
-      if (!hasTitle && !hasDuration && !hasExercises && !hasSoccer && !hasActiveTimer) {
+      if (!hasTitle && !hasDuration && !hasWarmup && !hasExercises && !hasSoccer && !hasActiveTimer) {
         delete workouts[dateStr];
       }
     }
+
+    function syncWarmupUI(w) {
+      const inputEl = document.getElementById('session-warmup');
+      const btnEl = document.getElementById('btn-warmup-done');
+      const cardEl = document.getElementById('warmup-card');
+      if (!inputEl || !btnEl || !cardEl) return;
+
+      const text = w && w.warmup ? w.warmup : '';
+      const done = !!(w && w.warmupDone);
+      if (document.activeElement !== inputEl) {
+        inputEl.value = text;
+      }
+      btnEl.textContent = done ? '✓ Đã khởi động' : 'Hoàn thành';
+      btnEl.style.backgroundColor = done ? '#58CC02' : '#FFFFFF';
+      btnEl.style.borderColor = done ? '#58CC02' : '#E5E5E5';
+      btnEl.style.borderBottomColor = done ? '#46A302' : '#D4D4D4';
+      btnEl.style.color = done ? '#FFFFFF' : '#777777';
+      cardEl.classList.toggle('ex-completed', done);
+    }
+
+    window.handleWarmupChange = function () {
+      const w = ensureCurrentWorkoutObject();
+      w.warmup = document.getElementById('session-warmup').value;
+      cleanupEmptyWorkoutIfNeeded(selectedDateStr);
+      persistData(true);
+    };
+
+    window.toggleWarmupDone = function () {
+      const w = ensureCurrentWorkoutObject();
+      w.warmupDone = !w.warmupDone;
+      syncWarmupUI(w);
+      cleanupEmptyWorkoutIfNeeded(selectedDateStr);
+      persistData(true);
+    };
 
     let workoutTimerInterval = null;
 
@@ -2363,8 +2577,9 @@
       const w = workouts[selectedDateStr];
       const currentTitle = w ? (w.title || '') : '';
       document.getElementById('session-title').value = currentTitle;
-      document.getElementById('session-duration').value = w && w.duration ? w.duration : '';
+      document.getElementById('session-duration').value = (w && w.duration !== undefined && w.duration !== '') ? w.duration : 0;
       syncQuickTitleChipsState(currentTitle);
+      syncWarmupUI(w);
       syncSoccerControlsUI(w);
       syncWorkoutTimerUI();
       ensureTimerTickerRunning();
@@ -3049,10 +3264,34 @@
     /* --------------------------------------------------------------------------
        6. CALENDAR DRAWER MODAL (z-40)
        -------------------------------------------------------------------------- */
+    let activeCalendarSubView = 'calendar';
+
+    window.switchCalendarSubView = function (viewName) {
+      activeCalendarSubView = viewName === 'stats' ? 'stats' : 'calendar';
+      const calBtn = document.getElementById('tab-btn-cal-grid');
+      const statsBtn = document.getElementById('tab-btn-cal-stats');
+      const calView = document.getElementById('cal-subview-calendar');
+      const statsView = document.getElementById('cal-subview-stats');
+
+      if (calBtn && statsBtn && calView && statsView) {
+        calBtn.classList.toggle('active', activeCalendarSubView === 'calendar');
+        statsBtn.classList.toggle('active', activeCalendarSubView === 'stats');
+        calView.classList.toggle('is-hidden', activeCalendarSubView !== 'calendar');
+        statsView.classList.toggle('is-hidden', activeCalendarSubView !== 'stats');
+      }
+
+      if (activeCalendarSubView === 'stats') {
+        renderWorkoutStatsView();
+      }
+    };
+
     window.openCalendarModal = function () {
       calendarPreviewDateStr = selectedDateStr;
       calendarMonthDate = parseDateKey(selectedDateStr);
       renderCalendarModal();
+      if (activeCalendarSubView === 'stats') {
+        renderWorkoutStatsView();
+      }
       animateOpenOverlay('calendar-modal', 'flex');
     };
 
@@ -3070,6 +3309,9 @@
       calendarMonthDate = today;
       calendarPreviewDateStr = formatDateKey(today);
       renderCalendarModal();
+      if (activeCalendarSubView === 'stats') {
+        renderWorkoutStatsView();
+      }
     };
 
     function isWorkoutCompleted(w) {
@@ -3160,23 +3402,9 @@
         secondCardLabel = volumeMode === 'done_volume' ? 'Khối lượng đã tập' : 'Tổng khối lượng';
       }
 
-      // 2 Duolingo Top Streak / Milestone Cards
-      document.getElementById('cal-month-stats').innerHTML = `
-        <div class="duo-streak-card">
-          <div style="width:36px; height:36px; border-radius:12px; background:#FFF4D6; color:#FF9600; display:flex; align-items:center; justify-content:center;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2c.3 2.5-.8 4.4-2.2 5.9C9.8 9.5 8 11.2 8 14c0 2.8 2.2 5 5 5 3.3 0 6-2.7 6-6 0-3.8-2.4-7.6-5.5-11zM12 17.5c-1.4 0-2.5-1.1-2.5-2.5 0-1.3.9-2.2 1.8-3.1.5-.5 1-1.1 1.3-1.8 1.2 1.4 1.9 3.1 1.9 4.9 0 1.4-1.1 2.5-2.5 2.5z"/></svg>
-          </div>
-          <div style="font-size:17px; font-weight:900; color:#3C3C3C; line-height:1.1;">${monthSessions} buổi</div>
-          <div style="font-size:12px; font-weight:700; color:#777777;">Trong tháng ${month + 1}</div>
-        </div>
-        <div class="duo-streak-card">
-          <div style="width:36px; height:36px; border-radius:12px; background:#FFF4D6; color:#E5A400; display:flex; align-items:center; justify-content:center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3a1 1 0 0 1 1 1v1h11.5a1 1 0 0 1 .8 1.6L16.2 9.5l2.1 2.9a1 1 0 0 1-.8 1.6H6v6a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1z"/></svg>
-          </div>
-          <div style="font-size:17px; font-weight:900; color:#3C3C3C; line-height:1.1;">${secondCardValue}</div>
-          <div style="font-size:12px; font-weight:700; color:#777777;">${secondCardLabel}</div>
-        </div>
-      `;
+      if (activeCalendarSubView === 'stats') {
+        renderWorkoutStatsView();
+      }
 
       const firstDay = new Date(year, month, 1);
       const startWeekday = (firstDay.getDay() + 6) % 7;
@@ -3195,7 +3423,7 @@
         const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const w = workouts[dateKey];
         const hasGym = w && ((w.exercises && w.exercises.length > 0) || (w.title && w.title.trim().length > 0));
-        const hasSoccer = !!(w && w.hasSoccer);
+        const hasSoccer = isSoccerShownOnCalendar() && !!(w && w.hasSoccer);
         const goalsCount = hasSoccer ? (Math.max(0, parseInt(w.goals, 10) || 0)) : 0;
         const completed = hasGym && isWorkoutCompleted(w);
         const planned = hasGym && !completed;
@@ -3246,6 +3474,17 @@
         copyBtn.style.opacity = previewHasGym ? '1' : '0.4';
 
         let previewBlocks = [];
+        if (pw && ((pw.warmup && pw.warmup.trim()) || pw.warmupDone)) {
+          previewBlocks.push(`
+            <div style="background:#FFF4D6; border:2px solid #FFD666; border-radius:12px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="min-width:0;">
+                <span style="font-weight:900; color:#B86E00;">🔥 Khởi động</span>
+                ${pw.warmup && pw.warmup.trim() ? `<div style="font-size:11px; font-weight:700; color:#7A4900; margin-top:2px;">${escapeHtml(pw.warmup.trim())}</div>` : ''}
+              </div>
+              ${pw.warmupDone ? '<span style="font-size:11px; font-weight:900; color:#3B8A00; background:#E5F8D6; padding:2px 8px; border-radius:999px; border:1.5px solid #9EE36D; flex-shrink:0;">✓ Xong</span>' : ''}
+            </div>
+          `);
+        }
         if (previewHasSoccer) {
           previewBlocks.push(`
             <div style="background:#E5F8D6; border:2px solid #9EE36D; border-radius:12px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between;">
@@ -3268,6 +3507,193 @@
 
         exListEl.innerHTML = previewBlocks.join('');
       }
+    }
+
+    function getMondayOfWeek(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay(); // 0=Sun..6=Sat
+      const diff = (day === 0 ? -6 : 1 - day);
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function renderWorkoutStatsView() {
+      const container = document.getElementById('cal-subview-stats');
+      if (!container) return;
+
+      const refDate = parseDateKey(selectedDateStr);
+      const refYear = refDate.getFullYear();
+      const refMonth = refDate.getMonth();
+      const refMonthPrefix = `${refYear}-${String(refMonth + 1).padStart(2, '0')}`;
+      const refYearPrefix = `${refYear}-`;
+
+      const weekStart = getMondayOfWeek(refDate);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekStart.getDate() + 6);
+      const weekStartKey = formatDateKey(weekStart);
+      const weekEndKey = formatDateKey(weekEnd);
+
+      const activeUser = getActiveUserObj();
+      const volumeMode = (activeUser && activeUser.volumeMode) || 'done_volume';
+
+      let weekGym = 0, monthGym = 0, yearGym = 0;
+      let weekSoccer = 0, monthSoccer = 0, yearSoccer = 0;
+      let weekGoals = 0, monthGoals = 0, yearGoals = 0;
+      let weekMins = 0, monthMins = 0, yearMins = 0;
+      let monthVol = 0, yearVol = 0;
+      let monthSets = 0, yearSets = 0;
+
+      const monthlyCounts = Array(12).fill(0);
+      const muscleTally = {};
+
+      Object.keys(workouts).forEach(k => {
+        const w = workouts[k];
+        if (!w) return;
+        const doneGym = isWorkoutCompleted(w);
+        const hasSoccer = !!w.hasSoccer;
+        const goals = hasSoccer ? (Math.max(0, parseInt(w.goals, 10) || 0)) : 0;
+        const mins = Math.max(0, parseInt(w.duration, 10) || 0);
+
+        let wVol = 0;
+        let wSets = 0;
+        (w.exercises || []).forEach(ex => {
+          (ex.sets || []).forEach(s => {
+            if (volumeMode === 'done_volume') {
+              if (s.done) wVol += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+            } else if (volumeMode === 'done_sets') {
+              if (s.done) wSets += 1;
+            } else {
+              wVol += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+            }
+          });
+        });
+
+        const inWeek = (k >= weekStartKey && k <= weekEndKey);
+        const inMonth = k.startsWith(refMonthPrefix);
+        const inYear = k.startsWith(refYearPrefix);
+
+        if (inWeek) {
+          if (doneGym) weekGym++;
+          if (hasSoccer) { weekSoccer++; weekGoals += goals; }
+          weekMins += mins;
+        }
+        if (inMonth) {
+          if (doneGym) monthGym++;
+          if (hasSoccer) { monthSoccer++; monthGoals += goals; }
+          monthMins += mins;
+          monthVol += wVol;
+          monthSets += wSets;
+        }
+        if (inYear) {
+          if (doneGym) {
+            yearGym++;
+            const mIdx = parseInt(k.split('-')[1], 10) - 1;
+            if (mIdx >= 0 && mIdx < 12) monthlyCounts[mIdx]++;
+            const mLabel = inferDayMuscleLabel(w) || 'Khác';
+            muscleTally[mLabel] = (muscleTally[mLabel] || 0) + 1;
+          }
+          if (hasSoccer) { yearSoccer++; yearGoals += goals; }
+          yearMins += mins;
+          yearVol += wVol;
+          yearSets += wSets;
+        }
+      });
+
+      const formatVol = (v, s) => {
+        if (volumeMode === 'done_sets') return `${s} hiệp`;
+        return v >= 1000 ? `${(v / 1000).toFixed(1).replace('.', ',')} tấn` : `${Math.round(v * 10) / 10} kg`;
+      };
+
+      const maxMonthCount = Math.max(1, ...monthlyCounts);
+      const monthBarsHtml = monthlyCounts.map((cnt, idx) => {
+        const pct = Math.round((cnt / maxMonthCount) * 100);
+        const isCurrentM = idx === refMonth;
+        return `
+          <div class="stats-bar-row">
+            <span style="width:32px; color:${isCurrentM ? '#1482B8' : '#777777'}; font-weight:${isCurrentM ? '900' : '800'};">T${idx + 1}</span>
+            <div class="stats-bar-track">
+              <div class="stats-bar-fill" style="width:${pct}%; background-color:${isCurrentM ? '#1CB0F6' : (cnt > 0 ? '#FF9600' : 'transparent')};"></div>
+            </div>
+            <span style="width:42px; text-align:right; color:${cnt > 0 ? '#3C3C3C' : '#AFAFAF'}; font-weight:900;">${cnt} buổi</span>
+          </div>
+        `;
+      }).join('');
+
+      const sortedMuscles = Object.entries(muscleTally).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const muscleChipsHtml = sortedMuscles.length > 0
+        ? sortedMuscles.map(([label, cnt]) => `
+            <span style="display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border-radius:999px; background:#FFF4D6; border:1.5px solid #FFD666; color:#B86E00; font-size:12px; font-weight:900;">
+              <span>${escapeHtml(label)}</span>
+              <span style="background:#FFFFFF; padding:1px 7px; border-radius:999px; color:#3C3C3C;">${cnt}</span>
+            </span>
+          `).join('')
+        : '<span style="font-size:12px; font-weight:700; color:#AFAFAF;">Chưa có buổi tập hoàn thành trong năm nay.</span>';
+
+      const wStartShort = `${String(weekStart.getDate()).padStart(2, '0')}/${String(weekStart.getMonth() + 1).padStart(2, '0')}`;
+      const wEndShort = `${String(weekEnd.getDate()).padStart(2, '0')}/${String(weekEnd.getMonth() + 1).padStart(2, '0')}`;
+
+      container.innerHTML = `
+        <!-- 3-Column Summary: Tuần / Tháng / Năm -->
+        <div class="stats-3col-grid">
+          <div class="stats-kpi-card">
+            <span style="font-size:11px; font-weight:900; color:#1482B8; text-transform:uppercase;">Tuần này</span>
+            <span style="font-size:22px; font-weight:900; color:#3C3C3C; line-height:1.1;">${weekGym}</span>
+            <span style="font-size:11px; font-weight:800; color:#777777;">buổi tập</span>
+            <span style="font-size:10px; font-weight:700; color:#AFAFAF;">${wStartShort}–${wEndShort}</span>
+          </div>
+          <div class="stats-kpi-card" style="border-color:#FFD666; background:#FFFDF7;">
+            <span style="font-size:11px; font-weight:900; color:#D47A00; text-transform:uppercase;">Tháng ${refMonth + 1}</span>
+            <span style="font-size:22px; font-weight:900; color:#FF9600; line-height:1.1;">${monthGym}</span>
+            <span style="font-size:11px; font-weight:800; color:#777777;">buổi tập</span>
+            <span style="font-size:10px; font-weight:800; color:#B86E00;">${formatVol(monthVol, monthSets)}</span>
+          </div>
+          <div class="stats-kpi-card" style="border-color:#9EE36D; background:#F8FEF2;">
+            <span style="font-size:11px; font-weight:900; color:#3B8A00; text-transform:uppercase;">Năm ${refYear}</span>
+            <span style="font-size:22px; font-weight:900; color:#58CC02; line-height:1.1;">${yearGym}</span>
+            <span style="font-size:11px; font-weight:800; color:#777777;">buổi tập</span>
+            <span style="font-size:10px; font-weight:800; color:#3B8A00;">${formatVol(yearVol, yearSets)}</span>
+          </div>
+        </div>
+
+        <!-- Secondary Metrics: Thời gian tập & Đá bóng -->
+        <div class="duo-streak-grid">
+          <div class="duo-streak-card" style="padding:10px;">
+            <div style="font-size:11px; font-weight:900; color:#777777; text-transform:uppercase;">⏱ Thời gian tập</div>
+            <div style="font-size:13px; font-weight:900; color:#3C3C3C; margin-top:2px;">
+              Tuần: ${weekMins}p · Tháng: ${monthMins}p
+            </div>
+            <div style="font-size:11px; font-weight:800; color:#1482B8;">Năm ${refYear}: ${Math.round(yearMins / 60 * 10) / 10} giờ</div>
+          </div>
+          <div class="duo-streak-card" style="padding:10px;">
+            <div style="font-size:11px; font-weight:900; color:#777777; text-transform:uppercase;">⚽ Đá bóng & Bàn thắng</div>
+            <div style="font-size:13px; font-weight:900; color:#3C3C3C; margin-top:2px;">
+              Tuần: ${weekSoccer} trận (${weekGoals}⚽)
+            </div>
+            <div style="font-size:11px; font-weight:800; color:#3B8A00;">Tháng: ${monthSoccer} trận · Năm: ${yearSoccer} trận (${yearGoals}⚽)</div>
+          </div>
+        </div>
+
+        <!-- Muscle Group Breakdown in Year -->
+        <div class="surface-card" style="margin-bottom:12px; padding:12px 14px;">
+          <div style="font-size:12px; font-weight:900; color:#3C3C3C; text-transform:uppercase; margin-bottom:8px;">
+            Nhóm cơ tập nhiều nhất (${refYear})
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${muscleChipsHtml}
+          </div>
+        </div>
+
+        <!-- 12-Month Breakdown Chart -->
+        <div class="surface-card" style="padding:12px 14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <span style="font-size:12px; font-weight:900; color:#3C3C3C; text-transform:uppercase;">Số buổi tập từng tháng (${refYear})</span>
+            <span style="font-size:11px; font-weight:800; color:#777777;">Tổng: ${yearGym} buổi</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            ${monthBarsHtml}
+          </div>
+        </div>
+      `;
     }
 
     window.openPreviewDateOnMain = function () {
